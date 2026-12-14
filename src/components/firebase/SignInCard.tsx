@@ -21,12 +21,12 @@ export function SignInCard() {
 
   if (loading) {
     return (
-      <div className="h-24 animate-pulse rounded-2xl border border-stone-200 bg-stone-100" />
+      <div className="h-24 animate-pulse rounded-2xl border border-gold-soft/50 bg-cream" />
     );
   }
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-gold-soft/50 bg-white p-5 shadow-sm">
       {user ? (
         <div className="flex items-center gap-3">
           {user.photoURL ? (
@@ -39,20 +39,20 @@ export function SignInCard() {
               unoptimized
             />
           ) : (
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blush text-rose-deep">
               {(user.displayName ?? user.email ?? "G").charAt(0).toUpperCase()}
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-stone-900">
+            <p className="truncate text-sm font-medium text-ink">
               {user.displayName ?? "Signed in"}
             </p>
-            <p className="truncate text-xs text-stone-500">{user.email}</p>
+            <p className="truncate text-xs text-ink-muted">{user.email}</p>
           </div>
           <button
             type="button"
             onClick={() => void signOut()}
-            className="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100"
+            className="rounded-full border border-gold-soft px-3 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-cream"
           >
             Sign out
           </button>
@@ -61,7 +61,7 @@ export function SignInCard() {
         <button
           type="button"
           onClick={() => void signInWithGoogle()}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-stone-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-stone-800"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-medium text-white transition hover:bg-ink"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -74,7 +74,7 @@ export function SignInCard() {
       )}
 
       {error ? (
-        <div className="mt-4 flex items-start gap-2 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">
+        <div className="mt-4 flex items-start gap-2 rounded-xl bg-blush/60 p-3 text-xs text-rose-deep">
           <p className="flex-1">{error}</p>
           <button type="button" onClick={clearError} className="font-medium underline">
             dismiss

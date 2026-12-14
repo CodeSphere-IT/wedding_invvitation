@@ -99,27 +99,27 @@ export function PhotoUpload() {
   return (
     <div className="space-y-5">
       {user ? (
-        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-dashed border-stone-300 px-4 py-3 text-sm text-stone-600 transition hover:border-rose-400">
+        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-dashed border-gold-soft px-4 py-3 text-sm text-ink-muted transition hover:border-gold">
           <span>{progress === null ? "Share a photo from the celebration" : `Uploading… ${progress}%`}</span>
-          <span className="rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-white">
+          <span className="rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-white">
             Choose image
           </span>
           <input type="file" accept="image/*" onChange={handleFile} className="hidden" disabled={progress !== null} />
         </label>
       ) : (
-        <p className="rounded-2xl border border-dashed border-stone-300 p-4 text-sm text-stone-500">
+        <p className="rounded-2xl border border-dashed border-gold-soft p-4 text-sm text-ink-muted">
           Sign in to add photos to the guest gallery.
         </p>
       )}
 
-      {error ? <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p> : null}
+      {error ? <p className="rounded-xl bg-blush/60 p-3 text-sm text-rose-deep">{error}</p> : null}
 
       {photos.length === 0 ? (
-        <p className="text-sm text-stone-400">No photos yet.</p>
+        <p className="text-sm text-ink-muted/70">No photos yet.</p>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {photos.map((photo) => (
-            <li key={photo.id} className="overflow-hidden rounded-xl bg-stone-100">
+            <li key={photo.id} className="overflow-hidden rounded-xl bg-cream">
               <Image
                 src={photo.downloadURL}
                 alt={photo.caption ?? `Photo by ${photo.displayName}`}

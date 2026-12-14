@@ -68,32 +68,32 @@ export function WishesBoard() {
           rows={3}
           placeholder={user ? "Leave a wish for the couple…" : "Sign in to leave a wish…"}
           disabled={!user || busy}
-          className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm disabled:bg-stone-50"
+          className="w-full rounded-2xl border border-gold-soft px-4 py-3 text-sm disabled:bg-cream/60"
         />
-        <div className="flex items-center justify-between text-xs text-stone-500">
+        <div className="flex items-center justify-between text-xs text-ink-muted">
           <span>{message.length}/280</span>
           <button
             type="submit"
             disabled={!user || busy || message.trim().length === 0}
-            className="rounded-full border border-stone-900 px-4 py-2 text-xs font-medium text-stone-900 transition hover:bg-stone-900 hover:text-white disabled:opacity-40"
+            className="rounded-full border border-ink px-4 py-2 text-xs font-medium text-ink transition hover:bg-ink hover:text-white disabled:opacity-40"
           >
             {busy ? "Sending…" : "Send wish"}
           </button>
         </div>
       </form>
 
-      {error ? <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p> : null}
+      {error ? <p className="rounded-xl bg-blush/60 p-3 text-sm text-rose-deep">{error}</p> : null}
 
       {wishes === null ? (
-        <p className="text-sm text-stone-400">Loading wishes…</p>
+        <p className="text-sm text-ink-muted/70">Loading wishes…</p>
       ) : wishes.length === 0 ? (
-        <p className="text-sm text-stone-400">No wishes yet — be the first.</p>
+        <p className="text-sm text-ink-muted/70">No wishes yet — be the first.</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {wishes.map((wish) => (
-            <li key={wish.id} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-              <p className="text-sm text-stone-800">{wish.message}</p>
-              <p className="mt-2 text-xs text-stone-500">— {wish.displayName}</p>
+            <li key={wish.id} className="rounded-2xl border border-gold-soft/50 bg-white p-4 shadow-sm">
+              <p className="text-sm text-ink">{wish.message}</p>
+              <p className="mt-2 text-xs text-ink-muted">— {wish.displayName}</p>
             </li>
           ))}
         </ul>

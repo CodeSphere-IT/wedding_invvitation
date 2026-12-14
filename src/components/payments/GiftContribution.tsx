@@ -61,17 +61,17 @@ export function GiftContribution() {
 
   if (!user) {
     return (
-      <p className="rounded-2xl border border-dashed border-stone-300 p-5 text-sm text-stone-500">
+      <p className="rounded-2xl border border-dashed border-gold-soft p-5 text-sm text-ink-muted">
         Sign in to send a gift contribution.
       </p>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-gold-soft/50 bg-white p-5 shadow-sm">
       <div>
-        <p className="text-sm font-medium text-stone-900">Send a gift</p>
-        <p className="mt-1 text-xs text-stone-500">
+        <p className="text-sm font-medium text-ink">Send a gift</p>
+        <p className="mt-1 text-xs text-ink-muted">
           Secure card / bank payment via PayHere. 100% goes to the couple.
         </p>
       </div>
@@ -84,8 +84,8 @@ export function GiftContribution() {
             onClick={() => setAmount(preset)}
             className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
               amount === preset
-                ? "border-rose-500 bg-rose-50 text-rose-700"
-                : "border-stone-300 text-stone-700 hover:bg-stone-50"
+                ? "border-rose-soft bg-blush/60 text-rose-deep"
+                : "border-gold-soft text-ink-muted hover:bg-cream/60"
             }`}
           >
             LKR {preset.toLocaleString("en-LK")}
@@ -94,7 +94,7 @@ export function GiftContribution() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="text-sm text-stone-700">
+        <label className="text-sm text-ink-muted">
           Amount (LKR)
           <input
             type="number"
@@ -102,10 +102,10 @@ export function GiftContribution() {
             step={100}
             value={amount}
             onChange={(event) => setAmount(Number(event.target.value))}
-            className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"
+            className="mt-1 w-full rounded-xl border border-gold-soft px-3 py-2"
           />
         </label>
-        <label className="text-sm text-stone-700">
+        <label className="text-sm text-ink-muted">
           Phone
           <input
             type="tel"
@@ -113,7 +113,7 @@ export function GiftContribution() {
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
             placeholder="07XXXXXXXX"
-            className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"
+            className="mt-1 w-full rounded-xl border border-gold-soft px-3 py-2"
           />
         </label>
       </div>
@@ -121,12 +121,12 @@ export function GiftContribution() {
       <button
         type="submit"
         disabled={busy || amount < 100}
-        className="w-full rounded-full bg-stone-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-stone-800 disabled:opacity-60"
+        className="w-full rounded-full bg-ink px-4 py-3 text-sm font-medium text-white transition hover:bg-ink disabled:opacity-60"
       >
         {busy ? "Redirecting to PayHere…" : `Pay LKR ${amount.toLocaleString("en-LK")}`}
       </button>
 
-      {error ? <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p> : null}
+      {error ? <p className="rounded-xl bg-blush/60 p-3 text-sm text-rose-deep">{error}</p> : null}
     </form>
   );
 }

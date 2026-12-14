@@ -12,6 +12,8 @@
     "firebase:emulators": "npx --yes firebase-tools emulators:start"
   },
   "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
     "firebase": "^13.5.0",
     "firebase-admin": "^14.6.0",
     "next": "16.5.1",
