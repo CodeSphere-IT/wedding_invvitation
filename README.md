@@ -1,77 +1,87 @@
-# Wedding Invitation
+# Nova — login + dashboard
 
-A Next.js (App Router) project for a digital wedding invitation website.
+A small, production-shaped Next.js app: **Firebase authentication** (Google +
+email/password), a **protected dashboard**, profile editing with photo upload,
+and account settings. Deployed to Vercel through GitHub Actions.
 
-## Tech stack
+## Features
 
-- **Next.js 16** (App Router, Turbopack)
-- **React 19** + **TypeScript**
-- **Tailwind CSS 4**
-- ESLint (`eslint-config-next`)
+- **Sign in / sign up** — Google one-tap button *and* email + password, with
+  email verification, password reset, and friendly error messages
+- **Protected dashboard** — sidebar + top bar shell, responsive drawer on mobile
+- **Overview** — welcome card, email-verification banner, account summary
+- **Profile** — display name + avatar upload to Firebase Storage (4 MB, images only)
+- **Settings** — resend verification, password reset link, sign out, delete account
+- **Secure by default** — writes go through API routes verified with the Admin SDK;
+  Firestore/Storage rules deny client writes
+
+## Routes
+
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/` | public | Redirects to `/dashboard` or `/login` |
+| `/login` | public | Google + email/password sign-in |
+| `/register` | public | Create an account, sends verification email |
+| `/forgot-password` | public | Sends a password reset link |
+| `/dashboard` | signed in | Overview |
+| `/dashboard/profile` | signed in | Name + photo |
+| `/dashboard/settings` | signed in | Verification, password, danger zone |
+| `GET/PATCH/DELETE /api/profile` | bearer token | Profile read / update / account deletion |
 
 ## Getting started
 
 ```bash
 npm install
-npm run dev
+cp .env.example .env.local     # Firebase web config + Admin service account
+npm run dev                    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Follow [FIREBASE.md](./FIREBASE.md) to create the project, enable the Google and
+Email/Password providers, and deploy `firestore.rules` / `storage.rules`.
+
+## Environment variables
+
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_APP_NAME` | build | Product name shown in the UI |
+| `NEXT_PUBLIC_FIREBASE_*` | browser | Firebase web config (public) |
+| `FIREBASE_ADMIN_PROJECT_ID` | server | Admin SDK |
+| `FIREBASE_ADMIN_CLIENT_EMAIL` | server | Admin SDK |
+| `FIREBASE_ADMIN_PRIVATE_KEY` | server | Admin SDK private key (`\n` escaped) |
 
 ## Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the dev server (Turbopack) |
+| `npm run dev` | Dev server (Turbopack) |
 | `npm run build` | Production build |
 | `npm start` | Run the production build |
-| `npm run lint` | Lint the project |
-| `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
-| `npm run deploy:rules` | Deploy `firestore.rules` + `storage.rules` |
-| `npm run firebase:emulators` | Run the Firebase emulator suite |
-
-## Firebase
-
-Google sign-in, RSVP, guest wishes, the photo gallery and gift-payment records
-run on Firebase (Firestore + Auth + Storage); payments go through PayHere.
-
-```bash
-cp .env.example .env.local   # fill in Firebase web config + Admin service account
-```
-
-Until `.env.local` is filled in the UI shows a setup notice instead of breaking.
-Full walkthrough (creating the project, enabling Google auth, authorised domains,
-deploying `firestore.rules` / `storage.rules`, PayHere sandbox vs live):
-see [FIREBASE.md](./FIREBASE.md).
-
-## Deployment
-
-Pushes to a feature branch are reviewed through a PR into `development`:
-
-- PR into `development` → CI (lint, typecheck, build) + a Vercel **preview** URL commented on the PR
-- Merge into `development` → Vercel **production** deploy
-
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for the one-time Vercel setup (project linking
-and the `VERCEL_TOKEN` / `VERCEL_ORG_ID` / `VERCEL_PROJECT_ID` secrets) and how to
-create the `development` branch.
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run deploy:rules` | Deploy Firestore + Storage rules |
+| `npm run firebase:emulators` | Firebase emulator suite |
 
 ## Project structure
 
 ```
 src/
   app/
-    layout.tsx    # Root layout + metadata + fonts
-    page.tsx      # Home page
-    globals.css   # Tailwind CSS entry point
-public/           # Static assets (images, music, etc.)
-firestore.rules   # Firestore security rules (client writes denied)
-storage.rules     # Storage rules (guest uploads into their own folder)
-firebase.json     # Firebase CLI config (rules + emulators)
-.env.example      # Required environment variables (Firebase, PayHere)
+    (auth)/               # login, register, forgot-password (shared centred layout)
+    dashboard/            # protected area: overview, profile, settings
+    api/profile/          # GET / PATCH / DELETE profile (Admin SDK)
+    layout.tsx            # <AuthProvider> + metadata
+  components/
+    auth/                 # AuthProvider, AuthGuard, GoogleButton
+    dashboard/            # DashboardShell, Overview
+    profile/ settings/    # forms
+  lib/
+    firebase/             # config, client SDK, admin SDK, token verification
+    api.ts brand.ts
+firestore.rules storage.rules firebase.json .firebaserc
 ```
 
-## Editing the invitation
+## Deployment
 
-- Change content/sections in `src/app/page.tsx`.
-- Put photos, music or other assets in `public/` and reference them as `/filename`.
-- Global styles and theme tokens live in `src/app/globals.css`.
+PR into `development` → CI + Vercel preview URL on the PR; merge → production
+deploy. See [DEPLOYMENT.md](./DEPLOYMENT.md) for the one-time Vercel setup and
+the required secrets (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`).

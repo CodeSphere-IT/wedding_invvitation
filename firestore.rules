@@ -1,36 +1,12 @@
 rules_version = '2';
 
-// Hybrid model: reads happen from the browser (public wishes/photos, own RSVP),
-// every write goes through the Next.js API routes using the Admin SDK, which
-// bypasses these rules. Clients therefore never get write access.
+// Hybrid model: the browser may read the signed-in user's own profile, but every
+// write goes through the Next.js API routes (Admin SDK, which bypasses rules).
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    // A guest can read their own RSVP only.
-    match /rsvps/{uid} {
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow write: if false;
-    }
-
-    // Public message board.
-    match /wishes/{wishId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    // Public guest gallery metadata.
-    match /photos/{photoId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    // Payment records stay private to the guest who created them.
-    match /payments/{orderId} {
-      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
 

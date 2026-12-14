@@ -1,98 +1,24 @@
-/* Self-hosted fonts (no Google Fonts request — works offline and on Vercel). */
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/cormorant-garamond";
-
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Cormorant Garamond Variable", ui-serif, Georgia, Cambria, serif;
-
-  /* Invitation palette */
-  --color-ivory: #fbf7f2;
-  --color-cream: #f5ede3;
-  --color-blush: #f7e6e1;
-  --color-rose-deep: #a25a52;
-  --color-rose-soft: #c98c84;
-  --color-gold: #c0a068;
-  --color-gold-soft: #e2d2b4;
-  --color-ink: #2f2a26;
-  --color-ink-muted: #6f655c;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--color-ivory);
-    color: var(--color-ink);
     font-family: var(--font-sans);
+    background-color: var(--color-zinc-50);
+    color: var(--color-zinc-900);
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background-color: var(--color-blush);
-    color: var(--color-rose-deep);
-  }
-}
-
-@layer components {
-  /* Thin gold rule with a centred diamond — used between sections. */
-  .ornament {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    color: var(--color-gold);
-  }
-
-  .ornament::before,
-  .ornament::after {
-    content: "";
-    height: 1px;
-    width: min(6rem, 18vw);
-    background: linear-gradient(to right, transparent, var(--color-gold-soft));
-  }
-
-  .ornament::after {
-    background: linear-gradient(to left, transparent, var(--color-gold-soft));
-  }
-
-  /* Soft paper grain + warm glow behind the hero. */
-  .hero-surface {
-    background-image:
-      radial-gradient(60rem 30rem at 50% -10%, #ffffff 0%, transparent 60%),
-      radial-gradient(40rem 24rem at 15% 20%, #fdf0ea 0%, transparent 55%),
-      radial-gradient(40rem 24rem at 85% 10%, #f7f1e6 0%, transparent 55%),
-      repeating-linear-gradient(
-        135deg,
-        rgba(192, 160, 104, 0.05) 0px,
-        rgba(192, 160, 104, 0.05) 1px,
-        transparent 1px,
-        transparent 7px
-      );
-  }
-
-  .card-surface {
-    background-color: #fffdfa;
-    border: 1px solid color-mix(in srgb, var(--color-gold-soft) 55%, transparent);
-    box-shadow:
-      0 1px 2px rgba(47, 42, 38, 0.04),
-      0 18px 40px -28px rgba(47, 42, 38, 0.35);
-  }
-
-  .label-caps {
-    text-transform: uppercase;
-    letter-spacing: 0.28em;
-    font-size: 0.6875rem;
-    color: var(--color-ink-muted);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+    background-color: var(--color-indigo-100);
+    color: var(--color-indigo-900);
   }
 }
