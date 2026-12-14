@@ -26,6 +26,18 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run build` | Production build |
 | `npm start` | Run the production build |
 | `npm run lint` | Lint the project |
+| `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
+
+## Deployment
+
+Pushes to a feature branch are reviewed through a PR into `development`:
+
+- PR into `development` → CI (lint, typecheck, build) + a Vercel **preview** URL commented on the PR
+- Merge into `development` → Vercel **production** deploy
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for the one-time Vercel setup (project linking
+and the `VERCEL_TOKEN` / `VERCEL_ORG_ID` / `VERCEL_PROJECT_ID` secrets) and how to
+create the `development` branch.
 
 ## Project structure
 
