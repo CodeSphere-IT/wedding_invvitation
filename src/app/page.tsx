@@ -1,69 +1,93 @@
-import Image from "next/image";
+import { SignInCard } from "@/components/firebase/SignInCard";
+import { PhotoUpload } from "@/components/gallery/PhotoUpload";
+import { GiftContribution } from "@/components/payments/GiftContribution";
+import { RsvpForm } from "@/components/rsvp/RsvpForm";
+import { WishesBoard } from "@/components/wishes/WishesBoard";
+
+// Placeholder content — replace the names/date/venue with the real details.
+const WEDDING = {
+  couple: "Amal & Nadeesha",
+  date: "Saturday, 12 December 2026",
+  venue: "The Grand Ballroom, Colombo",
+};
+
+function Section({
+  id,
+  eyebrow,
+  title,
+  children,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="mx-auto w-full max-w-3xl scroll-mt-8 px-6 py-12">
+      <p className="text-xs uppercase tracking-[0.2em] text-rose-500">{eyebrow}</p>
+      <h2 className="mt-2 font-serif text-2xl text-stone-900">{title}</h2>
+      <div className="mt-6">{children}</div>
+    </section>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
+    <div className="flex flex-1 flex-col bg-[#fbf7f2] text-stone-800">
+      <header className="flex flex-col items-center gap-3 px-6 pt-20 pb-14 text-center">
+        <p className="text-xs uppercase tracking-[0.35em] text-stone-500">We&apos;re getting married</p>
+        <h1 className="font-serif text-4xl leading-tight text-stone-900 sm:text-5xl">
+          {WEDDING.couple}
+        </h1>
+        <p className="text-sm text-stone-600">{WEDDING.date}</p>
+        <p className="text-sm text-stone-500">{WEDDING.venue}</p>
+        <nav className="mt-6 flex flex-wrap justify-center gap-2 text-xs">
+          {[
+            ["rsvp", "RSVP"],
+            ["wishes", "Wishes"],
+            ["gallery", "Gallery"],
+            ["gift", "Gift"],
+          ].map(([href, label]) => (
             <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              key={href}
+              href={`#${href}`}
+              className="rounded-full border border-stone-300 px-4 py-1.5 text-stone-600 transition hover:border-rose-400 hover:text-rose-600"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              {label}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      <Section id="account" eyebrow="Guest sign in" title="Confirm it's you">
+        <div className="max-w-sm">
+          <SignInCard />
+          <p className="mt-3 text-xs text-stone-500">
+            Sign in with Google so your RSVP, photos and gift are linked to you. Guest access only —
+            we never post anything on your behalf.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </Section>
+
+      <Section id="rsvp" eyebrow="RSVP" title="Will you join us?">
+        <RsvpForm />
+      </Section>
+
+      <Section id="wishes" eyebrow="Guest book" title="Leave a wish">
+        <WishesBoard />
+      </Section>
+
+      <Section id="gallery" eyebrow="Shared memories" title="Guest gallery">
+        <PhotoUpload />
+      </Section>
+
+      <Section id="gift" eyebrow="With love" title="Send a gift">
+        <GiftContribution />
+      </Section>
+
+      <footer className="mt-auto border-t border-stone-200 px-6 py-8 text-center text-xs text-stone-400">
+        {WEDDING.couple} · {WEDDING.date}
+      </footer>
     </div>
   );
 }
