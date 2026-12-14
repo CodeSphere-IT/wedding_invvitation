@@ -27,6 +27,22 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm start` | Run the production build |
 | `npm run lint` | Lint the project |
 | `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
+| `npm run deploy:rules` | Deploy `firestore.rules` + `storage.rules` |
+| `npm run firebase:emulators` | Run the Firebase emulator suite |
+
+## Firebase
+
+Google sign-in, RSVP, guest wishes, the photo gallery and gift-payment records
+run on Firebase (Firestore + Auth + Storage); payments go through PayHere.
+
+```bash
+cp .env.example .env.local   # fill in Firebase web config + Admin service account
+```
+
+Until `.env.local` is filled in the UI shows a setup notice instead of breaking.
+Full walkthrough (creating the project, enabling Google auth, authorised domains,
+deploying `firestore.rules` / `storage.rules`, PayHere sandbox vs live):
+see [FIREBASE.md](./FIREBASE.md).
 
 ## Deployment
 
@@ -48,6 +64,10 @@ src/
     page.tsx      # Home page
     globals.css   # Tailwind CSS entry point
 public/           # Static assets (images, music, etc.)
+firestore.rules   # Firestore security rules (client writes denied)
+storage.rules     # Storage rules (guest uploads into their own folder)
+firebase.json     # Firebase CLI config (rules + emulators)
+.env.example      # Required environment variables (Firebase, PayHere)
 ```
 
 ## Editing the invitation
