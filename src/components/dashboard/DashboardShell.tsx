@@ -17,6 +17,17 @@ const NAV = [
     ),
   },
   {
+    href: "/dashboard/messages",
+    label: "Messages",
+    icon: (
+      <path
+        d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 3v-3H6a2 2 0 0 1-2-2V6Z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    ),
+  },
+  {
     href: "/dashboard/profile",
     label: "Profile",
     icon: (
