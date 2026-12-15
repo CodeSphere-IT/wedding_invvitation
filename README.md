@@ -59,6 +59,7 @@ Then check your config: `npm run check:firebase`.
 | `npm start` | Run the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run setup:service-account` | Write the Admin credentials from a downloaded service-account `.json` into `.env.local` (no manual key pasting) |
 | `npm run check:firebase` | Verify `.env.local` has every Firebase value (and that it's not a placeholder) |
 | `npm run check:firestore` | Probe Firestore with the service account (read + write + delete test doc) |
 | `npm run env:push` | Push every variable from `.env.local` to the Vercel project (`--dry-run` to preview) |

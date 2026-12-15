@@ -88,6 +88,19 @@ FIREBASE_ADMIN_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVA
 Keep the `\n` escapes exactly as they appear in the JSON. These are secrets: no
 `NEXT_PUBLIC_` prefix, and add them to Vercel → Settings → Environment Variables.
 
+**Easier — let the CLI do the escaping** (recommended on Windows/PowerShell, where
+quoting a private key by hand usually breaks):
+
+```bash
+npm run setup:service-account -- "C:\Users\you\Downloads\wedding-2130c-firebase-adminsdk-fbsvc-xxxx.json"
+npm run setup:service-account -- "<file.json>" --dry-run   # preview only
+```
+
+It reads `project_id`, `client_email` and `private_key` from the JSON, rewrites
+the three `FIREBASE_ADMIN_*` lines in `.env.local` (converting the key's newlines
+to `\n` escapes, single line), and prints what it changed. The checker accepts
+either the escaped single-line key or a real multi-line quoted one.
+
 ## 4. Deploy the rules
 
 ```bash

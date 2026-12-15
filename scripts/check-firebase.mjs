@@ -76,8 +76,8 @@ check("FIREBASE_ADMIN_CLIENT_EMAIL", {
   hint: "firebase-adminsdk-xxxxx@<project>.iam.gserviceaccount.com",
 });
 check("FIREBASE_ADMIN_PRIVATE_KEY", {
-  test: (v) => v.includes("BEGIN PRIVATE KEY") && v.includes("\\n"),
-  hint: "paste the JSON value as one line, keeping the \\n escapes",
+  test: (v) => v.includes("BEGIN PRIVATE KEY") && v.includes("END PRIVATE KEY"),
+  hint: "needs the whole PEM block (BEGIN … END). Easiest: npm run setup:service-account -- \"<key.json>\"",
 });
 
 // ── Cross-checks ───────────────────────────────────────────────────────────
