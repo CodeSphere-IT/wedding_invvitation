@@ -140,6 +140,15 @@ export function PublicGallery() {
             Every design here was added by a couple using {APP_NAME}. Pick a favourite, or sign
             in and show off your own.
           </p>
+          <p className="mt-2 text-sm text-ink-400">
+            New here?{" "}
+            <a
+              href="/templates/index.html"
+              className="font-medium text-petal-600 underline-offset-2 hover:text-petal-700 hover:underline"
+            >
+              See the three animated starter designs ↗
+            </a>
+          </p>
         </div>
 
         {error ? (

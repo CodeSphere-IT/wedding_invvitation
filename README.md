@@ -31,6 +31,7 @@ profile editing with photo upload, and account settings. Deployed to Vercel thro
 | `/forgot-password` | public | Sends a password reset link |
 | `/dashboard` | signed in | Overview |
 | `/templates` | public | Public gallery of invitation designs |
+| `/templates/*.html` | public | Animated starter invitations (static, no build step) — `public/templates/` |
 | `/dashboard/guests` | signed in | Guest list, bulk save, RSVP + notes |
 | `/dashboard/templates` | signed in | Add / edit / publish invitation designs |
 | `/dashboard/messages` | signed in | SMS composer + per-customer history |

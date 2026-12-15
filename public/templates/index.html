@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Animated invitation templates · Vowora</title>
+    <meta name="theme-color" content="#fbf7f2" />
+    <meta
+      name="description"
+      content="Animated wedding invitation templates — open one, share the link in your SMS."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ivory: #fbf7f2;
+        --ivory-200: #f5eee5;
+        --blush: #fdf0ea;
+        --champagne: #f8f1e6;
+        --gold-500: #c0a068;
+        --gold-700: #8f7238;
+        --petal-600: #a25a52;
+        --petal-700: #8c4a43;
+        --ink-300: #a99c8e;
+        --ink-400: #8a7d70;
+        --ink-500: #6f6459;
+        --ink-900: #2f2a26;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        font-family: "Inter", system-ui, sans-serif;
+        color: var(--ink-900);
+        background: radial-gradient(120% 90% at 50% 0%, #fffdfa 0%, var(--ivory) 45%, var(--ivory-200) 100%);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .canvas {
+        position: fixed;
+        inset: -6vmax;
+        background: url("../images/floral-canvas.webp") center / cover no-repeat;
+        opacity: 0.55;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: min(68rem, 100%);
+        margin: 0 auto;
+        padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 2rem) 4rem;
+      }
+
+      header { max-width: 40rem; }
+
+      .eyebrow {
+        margin: 0;
+        font-size: 0.72rem;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--gold-700);
+      }
+
+      h1 {
+        margin: 0.6rem 0 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 600;
+        font-size: clamp(1.9rem, 5vw, 2.9rem);
+        letter-spacing: -0.01em;
+      }
+
+      .lede {
+        margin: 0.75rem 0 0;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: var(--ink-500);
+      }
+
+      .lede code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.85em;
+        background: var(--champagne);
+        border: 1px solid rgba(192, 160, 104, 0.4);
+        border-radius: 0.35rem;
+        padding: 0.05rem 0.3rem;
+      }
+
+      .grid {
+        display: grid;
+        gap: clamp(1rem, 3vw, 1.75rem);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+        margin-top: clamp(1.75rem, 4vw, 2.75rem);
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 1.25rem;
+        background: rgba(255, 253, 250, 0.9);
+        border: 1px solid rgba(192, 160, 104, 0.45);
+        box-shadow: 0 24px 50px -40px rgba(47, 42, 38, 0.7);
+        transition: transform 300ms ease, box-shadow 300ms ease;
+      }
+
+      .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 30px 55px -38px rgba(47, 42, 38, 0.75);
+      }
+
+      .thumb {
+        position: relative;
+        aspect-ratio: 3 / 4;
+        overflow: hidden;
+        background: var(--blush);
+      }
+
+      .thumb iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300%;
+        height: 300%;
+        border: 0;
+        transform: scale(0.3334);
+        transform-origin: top left;
+        pointer-events: none;
+      }
+
+      .card-body { padding: 1rem 1.1rem 1.15rem; }
+
+      .card-body h2 {
+        margin: 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+
+      .card-body p {
+        margin: 0.3rem 0 0;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: var(--ink-400);
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 0.75rem;
+      }
+
+      .tag {
+        font-size: 0.65rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-500);
+        background: var(--champagne);
+        border: 1px solid rgba(192, 160, 104, 0.35);
+        border-radius: 999px;
+        padding: 0.18rem 0.5rem;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.9rem;
+      }
+
+      .btn {
+        flex: 1 1 auto;
+        text-align: center;
+        text-decoration: none;
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 500;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.6rem;
+        cursor: pointer;
+        transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+      }
+
+      .btn-primary {
+        background: var(--petal-600);
+        color: #fff;
+        border: 1px solid var(--petal-600);
+      }
+      .btn-primary:hover { background: var(--petal-700); border-color: var(--petal-700); }
+
+      .btn-ghost {
+        background: #fff;
+        color: var(--ink-900);
+        border: 1px solid rgba(192, 160, 104, 0.7);
+      }
+      .btn-ghost:hover { background: var(--champagne); }
+
+      .btn:focus-visible { outline: 2px solid var(--gold-500); outline-offset: 2px; }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 1.5rem;
+        transform: translate(-50%, 1.5rem);
+        opacity: 0;
+        padding: 0.6rem 1rem;
+        border-radius: 999px;
+        background: var(--ink-900);
+        color: #fff;
+        font-size: 0.78rem;
+        transition: opacity 250ms ease, transform 250ms ease;
+        pointer-events: none;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      footer {
+        margin-top: 3rem;
+        font-size: 0.72rem;
+        color: var(--ink-300);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card, .btn, .toast { transition: none; }
+        .card:hover { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <header>
+        <p class="eyebrow">Vowora · templates</p>
+        <h1>Animated wedding invitations</h1>
+        <p class="lede">
+          Three ready-made designs, each a single page with a sealed cover that opens on tap,
+          drifting petals or bubbles and a live countdown. Open one on the phone to see it move —
+          then use <strong>Copy link</strong> and paste it into the SMS composer's
+          <code>{{link}}</code> token.
+        </p>
+      </header>
+
+      <div class="grid">
+        <article class="card">
+          <div class="thumb">
+            <iframe src="ariya-pearl.html" title="Ariya Pearl preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+          </div>
+          <div class="card-body">
+            <h2>Ariya Pearl</h2>
+            <p>A gold-heart pearl seal and a Poruwa — ivory, gold and a slow bloom of petals.</p>
+            <div class="tags"><span class="tag">seal</span><span class="tag">countdown</span><span class="tag">petals</span></div>
+            <div class="actions">
+              <a class="btn btn-primary" href="ariya-pearl.html">Open</a>
+              <button class="btn btn-ghost" type="button" data-link="ariya-pearl.html">Copy link</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <iframe src="ivory-nilame.html" title="Ivory Nilame preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+          </div>
+          <div class="card-body">
+            <h2>Ivory Nilame</h2>
+            <p>Floral panels part like curtains to reveal a Kandyan Poruwa card under an arch.</p>
+            <div class="tags"><span class="tag">curtains</span><span class="tag">monogram</span><span class="tag">agenda</span></div>
+            <div class="actions">
+              <a class="btn btn-primary" href="ivory-nilame.html">Open</a>
+              <button class="btn btn-ghost" type="button" data-link="ivory-nilame.html">Copy link</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <iframe src="sea-pearl.html" title="Sea Pearl preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+          </div>
+          <div class="card-body">
+            <h2>Sea Pearl</h2>
+            <p>A shell seal opens in a ripple of water, with rising bubbles and a wave footer.</p>
+            <div class="tags"><span class="tag">ripple</span><span class="tag">bubbles</span><span class="tag">beach</span></div>
+            <div class="actions">
+              <a class="btn btn-primary" href="sea-pearl.html">Open</a>
+              <button class="btn btn-ghost" type="button" data-link="sea-pearl.html">Copy link</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <footer>© CodeSphere-IT. All rights reserved</footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        var toast = document.getElementById("toast");
+        var timer;
+
+        function show(text) {
+          toast.textContent = text;
+          toast.classList.add("show");
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            toast.classList.remove("show");
+          }, 2200);
+        }
+
+        document.querySelectorAll("[data-link]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var url = new URL(button.getAttribute("data-link"), window.location.href).href;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(
+                function () { show("Link copied — paste it into the SMS link token"); },
+                function () { window.prompt("Copy this link:", url); },
+              );
+            } else {
+              window.prompt("Copy this link:", url);
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sea Pearl · Wedding Invitation</title>
+    <meta name="theme-color" content="#eef2ea" />
+    <meta
+      name="description"
+      content="A seashell seal and a beach arch — an animated wedding invitation template."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,400&family=Great+Vibes&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ivory: #fefcf9;
+        --sage-50: #eef2ea;
+        --sage-200: #cdd8c6;
+        --sage-600: #5f7a5a;
+        --sage-700: #4d6348;
+        --gold-300: #dcc79b;
+        --gold-500: #c0a068;
+        --gold-700: #8f7238;
+        --ink-400: #8a7d70;
+        --ink-500: #6f6459;
+        --ink-900: #2f2a26;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: flex;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: clamp(1rem, 4vw, 2.5rem);
+        font-family: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+        color: var(--ink-900);
+        background:
+          radial-gradient(130% 90% at 50% 0%, #ffffff 0%, var(--ivory) 38%, var(--sage-50) 100%);
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* soft horizon glow + slow water shimmer */
+      .sea {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(60% 40% at 50% 88%, rgba(205, 216, 198, 0.55), transparent 70%),
+          radial-gradient(40% 30% at 82% 18%, rgba(220, 199, 155, 0.35), transparent 70%);
+        animation: tide 18s ease-in-out infinite alternate;
+      }
+
+      @keyframes tide {
+        from { transform: translateY(0) scale(1); }
+        to { transform: translateY(-1.5%) scale(1.02); }
+      }
+
+      .canvas {
+        position: fixed;
+        inset: -6vmax;
+        background: url("../images/floral-canvas.webp") center / cover no-repeat;
+        opacity: 0.28;
+        filter: saturate(0.4) hue-rotate(-8deg);
+        pointer-events: none;
+      }
+
+      /* bubbles drifting up */
+      .bubbles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+      .bubble {
+        position: absolute;
+        bottom: -10vh;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffffff 0%, rgba(255, 255, 255, 0.35) 55%, rgba(205, 216, 198, 0.5) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        animation: rise linear infinite;
+      }
+
+      @keyframes rise {
+        0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+        15%  { opacity: 0.75; }
+        100% { transform: translateY(-118svh) scale(1.1); opacity: 0; }
+      }
+
+      /* ── cover: shell seal behind a circular veil ─────────────────────── */
+      .veil {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(80% 60% at 50% 45%, rgba(255, 255, 255, 0.92), rgba(238, 242, 234, 0.96)),
+          url("../images/floral-canvas.webp") center / cover no-repeat;
+        clip-path: circle(150% at 50% 50%);
+        transition: clip-path 1200ms cubic-bezier(0.76, 0, 0.24, 1), opacity 600ms ease 800ms;
+      }
+
+      body.opened .veil {
+        clip-path: circle(0% at 50% 46%);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .shell {
+        display: grid;
+        justify-items: center;
+        gap: 1.2rem;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        transition: transform 900ms ease, opacity 500ms ease;
+      }
+
+      body.opened .shell { transform: scale(0.6); opacity: 0; }
+
+      .shell-disc {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: clamp(9.5rem, 36vmin, 13.5rem);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 38% 32%, #ffffff 0%, #f6f1e4 40%, var(--gold-300) 78%, var(--gold-500) 100%);
+        box-shadow:
+          0 0 0 1px rgba(143, 114, 56, 0.4),
+          0 0 0 9px rgba(255, 255, 255, 0.65),
+          0 0 0 10px rgba(95, 122, 90, 0.28),
+          0 28px 58px -30px rgba(77, 99, 72, 0.65);
+        animation: bob 4s ease-in-out infinite;
+      }
+
+      @keyframes bob {
+        0%, 100% { transform: translateY(0) rotate(-2deg); }
+        50% { transform: translateY(-7px) rotate(2deg); }
+      }
+
+      .shell svg { width: 46%; }
+      .shell svg path { stroke: var(--sage-700); fill: none; stroke-width: 1.6; }
+      .shell svg circle { fill: var(--gold-500); }
+
+      .hint {
+        font-size: 0.74rem;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--sage-700);
+        animation: fade 2.8s ease-in-out infinite;
+      }
+      @keyframes fade {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 1; }
+      }
+
+      /* ripple that expands on open */
+      .ripple {
+        position: fixed;
+        top: 46%;
+        left: 50%;
+        z-index: 4;
+        width: 10px;
+        height: 10px;
+        margin: -5px 0 0 -5px;
+        border-radius: 50%;
+        border: 1px solid rgba(95, 122, 90, 0.5);
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.opened .ripple { animation: ripple 1400ms ease-out 200ms 2; }
+
+      @keyframes ripple {
+        0%   { transform: scale(1); opacity: 0.7; }
+        100% { transform: scale(140); opacity: 0; }
+      }
+
+      /* ── the invitation ───────────────────────────────────────────────── */
+      .invite {
+        position: relative;
+        z-index: 2;
+        margin: auto;
+        width: min(33rem, 90vw);
+        overflow: hidden;
+        border-radius: 1.5rem;
+        background: rgba(255, 253, 250, 0.92);
+        border: 1px solid rgba(95, 122, 90, 0.35);
+        box-shadow:
+          0 0 0 6px rgba(255, 255, 255, 0.6),
+          0 36px 70px -46px rgba(47, 42, 38, 0.6);
+        backdrop-filter: blur(6px);
+        opacity: 0;
+        transform: translateY(1.5rem);
+        transition: opacity 900ms ease 620ms, transform 1100ms cubic-bezier(0.22, 1, 0.36, 1) 620ms;
+      }
+
+      body.opened .invite { opacity: 1; transform: none; }
+
+      .invite-inner {
+        padding: clamp(2.2rem, 6.5vw, 3.1rem) clamp(1.5rem, 5vw, 2.8rem) 0;
+        text-align: center;
+      }
+
+      .kicker {
+        margin: 0;
+        font-size: 0.7rem;
+        letter-spacing: 0.36em;
+        text-transform: uppercase;
+        color: var(--sage-600);
+      }
+
+      .names {
+        margin: 0.9rem 0 0;
+        font-size: clamp(2rem, 8vw, 2.9rem);
+        font-weight: 500;
+        line-height: 1.15;
+      }
+
+      .names em {
+        display: block;
+        font-family: "Great Vibes", cursive;
+        font-style: normal;
+        font-size: 0.8em;
+        color: var(--sage-700);
+        margin: 0.1em 0;
+      }
+
+      .pearl-line {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        margin: 1.15rem 0;
+      }
+
+      .pearl-line::before,
+      .pearl-line::after {
+        content: "";
+        width: clamp(2rem, 16%, 5rem);
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+      }
+
+      .pearl {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 32% 28%, #fff, var(--gold-300) 60%, var(--gold-500));
+        box-shadow: 0 0 8px rgba(192, 160, 104, 0.7);
+        animation: glow 3s ease-in-out infinite;
+      }
+
+      @keyframes glow {
+        0%, 100% { box-shadow: 0 0 6px rgba(192, 160, 104, 0.55); }
+        50% { box-shadow: 0 0 14px rgba(192, 160, 104, 0.95); }
+      }
+
+      .when {
+        margin: 0;
+        font-size: 1rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ink-500);
+      }
+
+      .where {
+        margin: 0.5rem 0 0;
+        font-size: 1.12rem;
+        font-style: italic;
+      }
+
+      .copy {
+        margin: 1.25rem 0 0;
+        font-size: 0.95rem;
+        line-height: 1.65;
+        color: var(--ink-500);
+      }
+
+      .note {
+        margin: 1.4rem 0 0;
+        font-size: 0.72rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--gold-700);
+      }
+
+      .waves { display: block; width: 100%; height: 74px; margin-top: 1.6rem; }
+      .waves path { fill: rgba(205, 216, 198, 0.5); }
+      .waves path + path { fill: rgba(95, 122, 90, 0.22); animation: wave 9s ease-in-out infinite alternate; }
+
+      @keyframes wave {
+        from { transform: translateX(-3%); }
+        to { transform: translateX(3%); }
+      }
+
+      body.opened .invite-inner > * {
+        animation: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      }
+      body.opened .invite-inner > *:nth-child(1) { animation-delay: 760ms; }
+      body.opened .invite-inner > *:nth-child(2) { animation-delay: 860ms; }
+      body.opened .invite-inner > *:nth-child(3) { animation-delay: 940ms; }
+      body.opened .invite-inner > *:nth-child(4) { animation-delay: 1000ms; }
+      body.opened .invite-inner > *:nth-child(5) { animation-delay: 1060ms; }
+      body.opened .invite-inner > *:nth-child(6) { animation-delay: 1140ms; }
+      body.opened .invite-inner > *:nth-child(7) { animation-delay: 1220ms; }
+
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      .back {
+        position: fixed;
+        left: 1rem;
+        bottom: 1rem;
+        z-index: 6;
+        font-family: "Inter", system-ui, sans-serif;
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--ink-500);
+        padding: 0.45rem 0.7rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(95, 122, 90, 0.3);
+      }
+      .back:hover { color: var(--sage-700); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sea, .bubble, .shell-disc, .hint, .pearl, .waves path + path { animation: none !important; }
+        .veil, .invite, body.opened .invite-inner > * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="sealed">
+    <div class="canvas" aria-hidden="true"></div>
+    <div class="sea" aria-hidden="true"></div>
+    <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+    <div class="veil">
+      <button class="shell" id="open" type="button" aria-label="Open the invitation">
+        <span class="shell-disc">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 40c-9 0-16-6-16-14 0-4 2-7 5-7s5 3 5 7m22 0c0 8-7 14-16 14m-6-14c0-4 2-7 5-7s5 3 5 7m6 0c0-4 2-7 5-7s4 3 4 7" />
+            <circle cx="24" cy="27" r="2.6" />
+          </svg>
+        </span>
+        <span class="hint">Tap to open</span>
+      </button>
+    </div>
+
+    <span class="ripple" aria-hidden="true"></span>
+
+    <main class="invite" id="invite">
+      <div class="invite-inner">
+        <p class="kicker">Together with their families</p>
+        <h1 class="names">Tharushi<em>and</em>Dulanjan</h1>
+        <div class="pearl-line" aria-hidden="true"><span class="pearl"></span></div>
+        <p class="when">Sunday · 26 April 2026 · 4:30 pm</p>
+        <p class="where">The Beach Arch, Mount Lavinia</p>
+        <p class="copy">
+          A shell-sealed promise, bare feet in the sand and a sunset that does half the decorating.
+          Join us for the ceremony at the water's edge, dinner and dancing until late.
+        </p>
+        <p class="note">Kindly reply before 5 April</p>
+      </div>
+
+      <svg class="waves" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 44c60-26 120-26 200 0s140 26 200 0v36H0Z" />
+        <path d="M0 58c70-20 130-20 200 0s130 20 200 0v22H0Z" />
+      </svg>
+    </main>
+
+    <a class="back" href="./index.html">All templates</a>
+
+    <script>
+      (function () {
+        var body = document.body;
+        var button = document.getElementById("open");
+
+        function open() {
+          body.classList.remove("sealed");
+          body.classList.add("opened");
+        }
+
+        button.addEventListener("click", open);
+        button.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " ") open();
+        });
+
+        var layer = document.getElementById("bubbles");
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          for (var i = 0; i < 16; i++) {
+            var bubble = document.createElement("span");
+            var size = 6 + Math.random() * 16;
+            bubble.className = "bubble";
+            bubble.style.left = Math.random() * 100 + "vw";
+            bubble.style.width = size + "px";
+            bubble.style.height = size + "px";
+            bubble.style.animationDuration = 12 + Math.random() * 12 + "s";
+            bubble.style.animationDelay = -Math.random() * 16 + "s";
+            layer.appendChild(bubble);
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
