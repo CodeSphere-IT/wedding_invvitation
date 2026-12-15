@@ -172,6 +172,22 @@ you to redeploy. Requires `npx vercel login` (or `VERCEL_TOKEN` in the shell).
 | `503 Firebase Admin is not configured on the server.` | `FIREBASE_ADMIN_*` missing on Vercel, or you didn't redeploy |
 | Login popup fails with `auth/unauthorized-domain` | The Vercel domain isn't in Firebase → Authentication → Settings → Authorized domains |
 
+### Should `env:push` run in the pipeline?
+
+**No — treat environment variables as configuration, not as a build step.**
+
+| Reason | Detail |
+| --- | --- |
+| The pipeline already gets the values | `vercel pull --environment=production` downloads the project's variables before `vercel build`, so CI never needs to write them |
+| `.env.local` isn't on the runner | It's git-ignored, so a CI step would have to rebuild it from GitHub secrets — a second copy of `FIREBASE_ADMIN_PRIVATE_KEY` in another system |
+| Every run would overwrite | `vercel env add --force` replaces values, so a manual dashboard fix would be silently reverted by the next deploy |
+| Nothing is gained | Vercel env changes only take effect on the next deployment anyway, and every deploy here builds fresh |
+
+Use `npm run env:push` **once from your machine** when a value changes (or edit
+it in the dashboard), then redeploy. If you ever want it automated, do it as a
+separate `workflow_dispatch` job with a protected `production` environment —
+never as part of the deploy job that runs on every push.
+
 ### 4. Open a PR against `development`
 
 ```bash
