@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
+import { deleteObject, ref } from "firebase/storage";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { authedJson } from "@/lib/api";
 import { getFirebaseStorage } from "@/lib/firebase/client";
+import { uploadImage } from "@/lib/storage/upload";
 import {
   DEFAULT_CATEGORY,
   MAX_DESCRIPTION_LENGTH,
@@ -117,42 +118,26 @@ export function TemplateStudio() {
       return;
     }
 
-    const storage = getFirebaseStorage();
-    if (!storage) {
-      setBanner({ kind: "error", text: "Firebase Storage is not configured." });
-      return;
-    }
-
     setUploading(true);
-    setProgress(0);
+    setProgress(null);
     setBanner(null);
 
-    const extension = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-    const path = `templates/${user.uid}/design-${Date.now()}.${extension}`;
-    const task = uploadBytesResumable(ref(storage, path), file, { contentType: file.type });
-
-    task.on(
-      "state_changed",
-      (snapshot) =>
-        setProgress(Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)),
-      (error) => {
-        setBanner({ kind: "error", text: error.message });
-        setUploading(false);
-        setProgress(null);
-      },
-      async () => {
-        try {
-          const url = await getDownloadURL(task.snapshot.ref);
-          setImageUrl(url);
-          setImagePath(path);
-        } catch (error) {
-          setBanner({ kind: "error", text: message(error, "Upload failed.") });
-        } finally {
-          setUploading(false);
-          setProgress(null);
-        }
-      },
-    );
+    try {
+      const token = await getIdToken();
+      const result = await uploadImage(file, {
+        folder: "templates",
+        uid: user.uid,
+        token,
+        onProgress: setProgress,
+      });
+      setImageUrl(result.url);
+      setImagePath(result.path);
+    } catch (error) {
+      setBanner({ kind: "error", text: message(error, "Upload failed.") });
+    } finally {
+      setUploading(false);
+      setProgress(null);
+    }
   }
 
   async function save() {
@@ -360,7 +345,9 @@ export function TemplateStudio() {
               }`}
             >
               {uploading
-                ? `Uploading… ${progress ?? 0}%`
+                ? progress === null
+                  ? "Uploading…"
+                  : `Uploading… ${progress}%`
                 : imageUrl
                   ? "Replace image"
                   : "Choose image"}

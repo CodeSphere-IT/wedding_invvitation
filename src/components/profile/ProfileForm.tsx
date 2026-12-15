@@ -1,12 +1,11 @@
 "use client";
 
-import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { authedJson } from "@/lib/api";
-import { getFirebaseStorage } from "@/lib/firebase/client";
 import type { ProfileResponse } from "@/lib/firebase/types";
+import { uploadImage } from "@/lib/storage/upload";
 import {
   card,
   field,
@@ -98,44 +97,29 @@ export function ProfileForm() {
       return;
     }
 
-    const storage = getFirebaseStorage();
-    if (!storage) {
-      setNotice({ kind: "error", message: "Firebase Storage is not configured." });
-      return;
-    }
-
     setUploading(true);
-    setProgress(0);
+    setProgress(null);
     setNotice(null);
 
-    const extension = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-    const path = `avatars/${user.uid}/avatar-${Date.now()}.${extension}`;
-    const task = uploadBytesResumable(ref(storage, path), file, { contentType: file.type });
-
-    task.on(
-      "state_changed",
-      (snapshot) => setProgress(Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)),
-      (error) => {
-        setNotice({ kind: "error", message: error.message });
-        setUploading(false);
-        setProgress(null);
-      },
-      async () => {
-        try {
-          const url = await getDownloadURL(task.snapshot.ref);
-          setPhotoURL(url);
-          await save({ displayName, photoURL: url, phone });
-        } catch (error) {
-          setNotice({
-            kind: "error",
-            message: error instanceof Error ? error.message : "Upload failed.",
-          });
-        } finally {
-          setUploading(false);
-          setProgress(null);
-        }
-      },
-    );
+    try {
+      const token = await getIdToken();
+      const result = await uploadImage(file, {
+        folder: "avatars",
+        uid: user.uid,
+        token,
+        onProgress: setProgress,
+      });
+      setPhotoURL(result.url);
+      await save({ displayName, photoURL: result.url, phone });
+    } catch (error) {
+      setNotice({
+        kind: "error",
+        message: error instanceof Error ? error.message : "Upload failed.",
+      });
+    } finally {
+      setUploading(false);
+      setProgress(null);
+    }
   }
 
   return (
@@ -167,7 +151,7 @@ export function ProfileForm() {
             disabled={uploading}
             className={secondaryButton}
           >
-            {uploading ? `Uploading… ${progress ?? 0}%` : "Change photo"}
+            {uploading ? (progress === null ? "Uploading…" : `Uploading… ${progress}%`) : "Change photo"}
           </button>
           {photoURL ? (
             <button

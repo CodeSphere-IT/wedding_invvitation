@@ -165,11 +165,17 @@ is the public gallery of everything with `published: true`.
 | `published` | boolean | hidden designs stay in the dashboard only |
 | `createdAt`, `updatedAt` | Timestamp | server clock |
 
-The browser uploads the preview **straight to Storage** under `templates/{uid}/`
-(the same pattern as avatars), then `POST /api/templates` validates the fields,
-checks the path belongs to the caller and writes the Firestore document. Each
-account can keep 50 designs. The gallery filters on `published` only, so no
-composite index is needed.
+The preview image goes **through the app**: `POST /api/upload` (multipart,
+Admin SDK) writes it to `templates/{uid}/design-…` and returns a token-based
+download URL, then `POST /api/templates` validates the fields, checks the path
+belongs to the caller and writes the Firestore document. Profile photos use the
+same route (`folder=avatars`). Each account can keep 50 designs. The gallery
+filters on `published` only, so no composite index is needed.
+
+Uploading server-side means the browser never talks to Storage directly: no
+CORS, no Storage rules and no bucket name from the web config are involved. If
+the server has no Admin credentials the client falls back to the browser SDK
+(that path needs `npm run deploy:rules`).
 
 ## Troubleshooting
 
@@ -180,7 +186,8 @@ composite index is needed.
 | `auth/invalid-credential` | Wrong email/password, or an email/password account that was created via Google |
 | Reset email never arrives | Check spam; the sender is `noreply@<project>.firebaseapp.com` until you customise templates |
 | `503 Firebase Admin is not configured` | `FIREBASE_ADMIN_*` env vars missing or the private key newlines are broken |
-| Avatar upload 403 | Must be signed in, image file, < 4 MB, path `avatars/{uid}/...` |
+| Avatar / design upload 403 | Must be signed in, image file, < 4 MB, path `avatars/{uid}/...` or `templates/{uid}/...` |
+| `storage/unknown` on upload | Wrong bucket name or Storage not enabled — run `npm run check:storage`; fix `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` and restart `npm run dev` |
 | `Missing or insufficient permissions` | Rules not deployed — `npm run deploy:rules` |
 | Popup blocked in preview | Popups blocked in embedded frames: open the app in a new tab |
 

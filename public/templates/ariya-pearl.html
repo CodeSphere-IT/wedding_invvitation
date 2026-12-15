@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ariya Pearl · Wedding Invitation</title>
+    <meta name="theme-color" content="#fbf7f2" />
+    <meta
+      name="description"
+      content="A gold-heart pearl seal and a Poruwa — an animated wedding invitation template."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Great+Vibes&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ivory: #fbf7f2;
+        --ivory-deep: #f5eee5;
+        --gold-300: #dcc79b;
+        --gold-500: #c0a068;
+        --gold-700: #8f7238;
+        --petal-600: #a25a52;
+        --ink-400: #8a7d70;
+        --ink-500: #6f6459;
+        --ink-900: #2f2a26;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body { height: 100%; }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: flex;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: clamp(1rem, 4vw, 2.5rem);
+        background:
+          radial-gradient(120% 90% at 50% 0%, #fffdfa 0%, var(--ivory) 45%, var(--ivory-deep) 100%);
+        color: var(--ink-900);
+        font-family: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* ── watercolour flowers behind everything ─────────────────────────── */
+      .canvas {
+        position: fixed;
+        inset: -6vmax;
+        background: url("../images/floral-canvas.webp") center / cover no-repeat;
+        opacity: 0.5;
+        filter: saturate(0.85) blur(0.2px);
+        animation: drift 46s ease-in-out infinite alternate;
+        pointer-events: none;
+      }
+
+      @keyframes drift {
+        from { transform: scale(1.04) translate3d(0, 0, 0); }
+        to { transform: scale(1.14) translate3d(-1.5%, -1%, 0); }
+      }
+
+      /* ── falling petals ────────────────────────────────────────────────── */
+      .petals { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+
+      .petal {
+        position: absolute;
+        top: -8vmax;
+        width: 12px;
+        height: 12px;
+        border-radius: 60% 40% 55% 45%;
+        background: linear-gradient(150deg, #fff 0%, var(--gold-300) 45%, var(--gold-500) 100%);
+        opacity: 0.65;
+        animation: fall linear infinite;
+      }
+
+      @keyframes fall {
+        0%   { transform: translate3d(0, -8vmax, 0) rotate(0deg); opacity: 0; }
+        12%  { opacity: 0.7; }
+        100% { transform: translate3d(6vmax, 112svh, 0) rotate(420deg); opacity: 0; }
+      }
+
+      /* ── the seal ─────────────────────────────────────────────────────── */
+      .seal {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1.35rem;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+        transition: opacity 700ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .seal-disc {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: clamp(9rem, 34vmin, 13rem);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 34% 28%, #fffdf6 0%, #f3e8d2 38%, var(--gold-300) 68%, var(--gold-500) 100%);
+        box-shadow:
+          0 0 0 1px rgba(143, 114, 56, 0.45),
+          0 0 0 10px rgba(255, 255, 255, 0.55),
+          0 0 0 11px rgba(192, 160, 104, 0.55),
+          0 26px 60px -28px rgba(111, 90, 40, 0.75);
+        animation: breathe 3.6s ease-in-out infinite;
+      }
+
+      @keyframes breathe {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-6px) scale(1.02); }
+      }
+
+      .seal-shine {
+        position: absolute;
+        inset: -22%;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 0deg,
+          transparent 0deg,
+          rgba(255, 255, 255, 0.85) 22deg,
+          transparent 60deg,
+          transparent 360deg
+        );
+        mask: radial-gradient(circle, transparent 58%, #000 60%);
+        animation: spin 7s linear infinite;
+      }
+
+      @keyframes spin { to { transform: rotate(1turn); } }
+
+      .seal-heart {
+        width: 46%;
+        fill: none;
+        stroke: var(--gold-700);
+        stroke-width: 2.2;
+        filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+      }
+
+      .seal-hint {
+        font-size: 0.78rem;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--gold-700);
+        animation: blink 2.6s ease-in-out infinite;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 1; }
+      }
+
+      /* opening state */
+      body.opened .seal {
+        opacity: 0;
+        transform: scale(1.35);
+        pointer-events: none;
+      }
+
+      body.opened .seal-disc { animation: burst 900ms ease-out forwards; }
+
+      @keyframes burst {
+        60% { transform: scale(1.12); }
+        100% { transform: scale(1.5); opacity: 0; }
+      }
+
+      /* ── the invitation ───────────────────────────────────────────────── */
+      .invite {
+        position: relative;
+        z-index: 2;
+        margin: auto;
+        width: min(34rem, 90vw);
+        padding: clamp(2rem, 6vw, 3.25rem) clamp(1.5rem, 5vw, 3rem);
+        text-align: center;
+        background: rgba(255, 253, 250, 0.82);
+        border: 1px solid rgba(192, 160, 104, 0.5);
+        border-radius: 1.5rem;
+        box-shadow:
+          0 0 0 6px rgba(255, 255, 255, 0.5),
+          0 34px 70px -46px rgba(47, 42, 38, 0.65);
+        backdrop-filter: blur(6px);
+        opacity: 0;
+        transform: translateY(1.2rem) scale(0.97);
+        transition: opacity 900ms ease 260ms, transform 1100ms cubic-bezier(0.22, 1, 0.36, 1) 260ms;
+      }
+
+      body.opened .invite { opacity: 1; transform: none; }
+
+      .eyebrow {
+        margin: 0;
+        font-size: 0.72rem;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--ink-400);
+      }
+
+      .names {
+        margin: 0.7rem 0 0;
+        font-size: clamp(2.3rem, 9vw, 3.6rem);
+        font-weight: 400;
+        line-height: 1.08;
+        letter-spacing: 0.01em;
+      }
+
+      .names .amp {
+        display: block;
+        margin: 0.1em 0 0.05em;
+        font-family: "Great Vibes", "Cormorant Garamond", cursive;
+        font-size: 0.72em;
+        color: var(--petal-600);
+      }
+
+      .rule {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        margin: 1.15rem auto;
+        color: var(--gold-500);
+      }
+
+      .rule::before,
+      .rule::after {
+        content: "";
+        width: clamp(2.5rem, 18%, 6rem);
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+      }
+
+      .rule span { font-size: 0.85rem; letter-spacing: 0.2em; }
+
+      .date {
+        margin: 0;
+        font-size: clamp(1.05rem, 3.4vw, 1.25rem);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ink-500);
+      }
+
+      .venue {
+        margin: 0.55rem 0 0;
+        font-size: 1.15rem;
+        font-style: italic;
+        color: var(--ink-900);
+      }
+
+      .note {
+        margin: 1.35rem 0 0;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: var(--ink-500);
+      }
+
+      .countdown {
+        display: flex;
+        justify-content: center;
+        gap: clamp(0.5rem, 3vw, 1.4rem);
+        margin: 1.55rem 0 0;
+      }
+
+      .unit {
+        min-width: 3.2rem;
+        padding: 0.5rem 0.35rem;
+        border-radius: 0.75rem;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(192, 160, 104, 0.4);
+      }
+
+      .unit b {
+        display: block;
+        font-size: 1.35rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-900);
+      }
+
+      .unit i {
+        display: block;
+        margin-top: 0.15rem;
+        font-size: 0.6rem;
+        font-style: normal;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink-400);
+      }
+
+      .rsvp {
+        margin: 1.6rem 0 0;
+        font-size: 0.78rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--gold-700);
+      }
+
+      /* staggered reveal */
+      body.opened .invite > * {
+        animation: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      }
+      body.opened .invite > *:nth-child(1) { animation-delay: 420ms; }
+      body.opened .invite > *:nth-child(2) { animation-delay: 540ms; }
+      body.opened .invite > *:nth-child(3) { animation-delay: 640ms; }
+      body.opened .invite > *:nth-child(4) { animation-delay: 720ms; }
+      body.opened .invite > *:nth-child(5) { animation-delay: 800ms; }
+      body.opened .invite > *:nth-child(6) { animation-delay: 900ms; }
+      body.opened .invite > *:nth-child(7) { animation-delay: 1000ms; }
+      body.opened .invite > *:nth-child(8) { animation-delay: 1080ms; }
+
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      .back {
+        position: fixed;
+        left: 1rem;
+        bottom: 1rem;
+        z-index: 6;
+        font-family: "Inter", system-ui, sans-serif;
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--ink-400);
+        padding: 0.45rem 0.7rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(192, 160, 104, 0.35);
+      }
+
+      .back:hover { color: var(--petal-600); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .canvas, .petal, .seal-disc, .seal-shine, .seal-hint { animation: none !important; }
+        .invite, body.opened .invite > * { transition: none !important; animation: none !important; }
+      }
+    </style>
+  </head>
+  <body class="sealed">
+    <div class="canvas" aria-hidden="true"></div>
+    <div class="petals" id="petals" aria-hidden="true"></div>
+
+    <button class="seal" id="seal" type="button" aria-label="Open the invitation">
+      <span class="seal-disc">
+        <span class="seal-shine" aria-hidden="true"></span>
+        <svg class="seal-heart" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 27S4 19.6 4 11.9A6.9 6.9 0 0 1 16 7.4 6.9 6.9 0 0 1 28 11.9C28 19.6 16 27 16 27Z" />
+        </svg>
+      </span>
+      <span class="seal-hint">Tap to open</span>
+    </button>
+
+    <main class="invite" id="invite">
+      <p class="eyebrow">Together with their families</p>
+      <h1 class="names">
+        Nimasha
+        <span class="amp">&amp;</span>
+        Kavindu
+      </h1>
+      <div class="rule" aria-hidden="true"><span>❦</span></div>
+      <p class="date">Sunday · 14 February 2027 · 10:00 am</p>
+      <p class="venue">The Grand Poruwa, Negombo</p>
+      <p class="note">
+        A gold-heart pearl seal, a Kandyan Poruwa and the people we love most — join us for the
+        ceremony, followed by lunch by the water.
+      </p>
+      <div class="countdown" id="countdown" aria-label="Countdown to the wedding">
+        <div class="unit"><b data-unit="days">—</b><i>days</i></div>
+        <div class="unit"><b data-unit="hours">—</b><i>hours</i></div>
+        <div class="unit"><b data-unit="minutes">—</b><i>min</i></div>
+      </div>
+      <p class="rsvp">Kindly reply before 20 January</p>
+    </main>
+
+    <a class="back" href="./index.html">All templates</a>
+
+    <script>
+      (function () {
+        var body = document.body;
+        var seal = document.getElementById("seal");
+
+        function open() {
+          body.classList.remove("sealed");
+          body.classList.add("opened");
+          confetti();
+        }
+
+        seal.addEventListener("click", open);
+        seal.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " ") open();
+        });
+
+        // petals
+        var layer = document.getElementById("petals");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduce) {
+          for (var i = 0; i < 18; i++) {
+            var petal = document.createElement("span");
+            petal.className = "petal";
+            petal.style.left = Math.random() * 100 + "vw";
+            petal.style.animationDuration = 9 + Math.random() * 10 + "s";
+            petal.style.animationDelay = -Math.random() * 12 + "s";
+            petal.style.transform = "scale(" + (0.6 + Math.random() * 0.9) + ")";
+            layer.appendChild(petal);
+          }
+        }
+
+        // a short burst of extra petals when the seal breaks
+        function confetti() {
+          if (reduce) return;
+          for (var i = 0; i < 14; i++) {
+            var petal = document.createElement("span");
+            petal.className = "petal";
+            petal.style.left = 50 + (Math.random() * 30 - 15) + "vw";
+            petal.style.top = "40svh";
+            petal.style.animationDuration = 3 + Math.random() * 3 + "s";
+            petal.style.animationDelay = Math.random() * 0.35 + "s";
+            layer.appendChild(petal);
+            setTimeout(function (el) {
+              return function () { el.remove(); };
+            }(petal), 7000);
+          }
+        }
+
+        // countdown
+        var target = new Date("2027-02-14T10:00:00+05:30").getTime();
+        function tick() {
+          var diff = Math.max(0, target - Date.now());
+          var days = Math.floor(diff / 86400000);
+          var hours = Math.floor((diff % 86400000) / 3600000);
+          var minutes = Math.floor((diff % 3600000) / 60000);
+          document.querySelector('[data-unit="days"]').textContent = days;
+          document.querySelector('[data-unit="hours"]').textContent = hours;
+          document.querySelector('[data-unit="minutes"]').textContent = minutes;
+        }
+        tick();
+        setInterval(tick, 30000);
+      })();
+    </script>
+  </body>
+</html>
