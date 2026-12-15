@@ -40,6 +40,7 @@ profile editing with photo upload, and account settings. Deployed to Vercel thro
 | `GET/POST/PATCH/DELETE /api/guests` | bearer token | Guest list — bulk save, RSVP, notes, removal |
 | `GET /api/templates` | public | Published designs (`?mine=1` + token → your own) |
 | `POST/PATCH/DELETE /api/templates` | bearer token | Add / edit / publish / remove a design |
+| `POST /api/upload` | bearer token | Image upload (Admin SDK) for design previews and avatars |
 | `GET/POST /api/sms` | bearer token | SMS history / send |
 
 ## Getting started
@@ -78,6 +79,7 @@ Then check your config: `npm run check:firebase`.
 | `npm run setup:service-account` | Write the Admin credentials from a downloaded service-account `.json` into `.env.local` (no manual key pasting) |
 | `npm run check:firebase` | Verify `.env.local` has every Firebase value (and that it's not a placeholder) |
 | `npm run check:firestore` | Probe Firestore with the service account (read + write + delete test doc) |
+| `npm run check:storage` | Find the real Storage bucket + prove the service account can write (fixes `storage/unknown`) |
 | `npm run check:brand` | Show the product name / footer the app will render (the name is a constant — `src/lib/brand.ts`) |
 | `npm run check:sms` | Show the active SMS provider and whether its credentials are set |
 | `npm run check:net` | DNS + TCP 443 probe for Firestore / Auth / Storage ("can this machine reach Firebase?") |

@@ -15,6 +15,7 @@
     "check:brand": "node scripts/check-brand.mjs",
     "check:sms": "node scripts/check-sms.mjs",
     "check:net": "node scripts/check-network.mjs",
+    "check:storage": "node scripts/check-storage.mjs",
     "env:push": "node scripts/push-env-to-vercel.mjs",
     "setup:service-account": "node scripts/set-service-account.mjs",
     "env:pull": "npx --yes vercel@latest env pull .env.vercel --yes"
