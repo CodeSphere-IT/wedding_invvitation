@@ -136,3 +136,12 @@ spamming new ones).
   `deploy-production.yml`. To deploy previews for `main` PRs too, add `main`
   to the `branches:` list in `ci.yml` / `deploy-preview.yml`.
 - `.vercel/` is git-ignored; never commit project IDs or tokens.
+
+## Troubleshooting
+
+| Error | Cause / fix |
+| --- | --- |
+| `The "--prebuilt" option was used with the target environment "production", but the prebuilt output found in ".vercel/output" was built with target environment "preview"` | `vercel build` defaults to the **preview** target. Build production artifacts with `vercel build --prod` (the workflow does this). Locally: `rm -rf .vercel/output && npx vercel build --prod` before `npx vercel deploy --prebuilt --prod`. |
+| `Secret VERCEL_TOKEN is not set` | Add the three `VERCEL_*` repository secrets (Settings → Secrets and variables → **Actions**). |
+| `Error: Project not found` | `VERCEL_ORG_ID` / `VERCEL_PROJECT_ID` belong to a different team than the token scope. Copy both from `.vercel/project.json` after `vercel link`. |
+| Preview comment never appears | The PR must target `development`; the workflow also needs `pull-requests: write` (already set) and a non-fork branch. |
