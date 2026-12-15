@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { APP_NAME } from "@/lib/brand";
+import { APP_NAME, FOOTER_NOTE } from "@/lib/brand";
 
 export default function AuthLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -18,7 +18,7 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
         {children}
       </div>
 
-      <p className="text-xs text-ink-400">© {APP_NAME}. All rights reserved.</p>
+      <p className="text-xs text-ink-400">{FOOTER_NOTE}</p>
     </div>
   );
 }
