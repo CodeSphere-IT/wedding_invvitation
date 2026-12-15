@@ -117,7 +117,7 @@
   position: absolute;
   inset: -6%;
   z-index: 0;
-  pointer-events: none;
+  pointer-events: none !important;
   background-image: url("/images/floral-canvas.webp");
   background-repeat: repeat;
   background-size: 42rem auto;
