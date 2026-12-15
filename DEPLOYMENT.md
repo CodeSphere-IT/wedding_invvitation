@@ -115,6 +115,79 @@ vercel env add FIREBASE_ADMIN_PRIVATE_KEY production   # one line, keep the \n e
 
 Repeat with `preview` instead of `production` if previews should sign in too.
 
+### Does `.env.local` work on Vercel?
+
+**No.** `.env.local` is git-ignored, so it never leaves your machine. Vercel only
+reads the variables stored in the project itself:
+
+| | Local (`npm run dev`) | Vercel |
+| --- | --- | --- |
+| Where values live | `.env.local` | Project → Settings → **Environment Variables** |
+| Who loads them | Next.js dev server | Vercel, per environment (Production / Preview / Development) |
+| Are they in git | never | never |
+
+Two more details that trip people up:
+
+- `NEXT_PUBLIC_*` values are **inlined at build time**, so they must exist in the
+  environment *before* the build. Editing them later does nothing until you
+  **redeploy** (Vercel → Deployments → ⋯ → Redeploy, or push a commit).
+- `FIREBASE_ADMIN_*` are read at runtime by the API routes, but Vercel still
+  needs a redeploy before new values take effect in existing deployments.
+
+In this repo the deploy workflows run `vercel pull --environment=production`
+(which downloads the Vercel env) and then `vercel build`, so **the Firebase
+values come from the Vercel project, not from GitHub secrets**.
+
+```bash
+# add them (repeat for preview if you want previews to sign in)
+vercel env add NEXT_PUBLIC_FIREBASE_API_KEY production        # paste when prompted
+vercel env add FIREBASE_ADMIN_PRIVATE_KEY production          # one line, keep the \n escapes
+
+# or sync the other way — pull the Vercel values into .env.local
+vercel env pull .env.local
+```
+
+**Push them all at once** instead of pasting one by one:
+
+```bash
+npm run env:push -- .env.local production --dry-run   # preview what goes where
+npm run env:push -- .env.local production             # push (adds/overwrites)
+npm run env:push -- .env.local all                    # production + preview + development
+```
+
+The script reads `.env.local`, skips empty values, pushes everything through
+`vercel env add --force`, redacts server-only values in its output, and reminds
+you to redeploy. Requires `npx vercel login` (or `VERCEL_TOKEN` in the shell).
+
+> There is no way to upload the `.env` file itself to Vercel, and you shouldn't
+> commit it: `FIREBASE_ADMIN_PRIVATE_KEY` is a real secret. Keep `.env.local`
+> local, push the values — never the file.
+
+**How to tell whether it worked:** on the deployed site, open
+`https://<your-domain>/api/profile` in a browser.
+
+| Response | Meaning |
+| --- | --- |
+| `401 Missing bearer token.` | Admin credentials loaded ✅ (the route works, it just needs a sign-in token) |
+| `503 Firebase Admin is not configured on the server.` | `FIREBASE_ADMIN_*` missing on Vercel, or you didn't redeploy |
+| Login popup fails with `auth/unauthorized-domain` | The Vercel domain isn't in Firebase → Authentication → Settings → Authorized domains |
+
+### Should `env:push` run in the pipeline?
+
+**No — treat environment variables as configuration, not as a build step.**
+
+| Reason | Detail |
+| --- | --- |
+| The pipeline already gets the values | `vercel pull --environment=production` downloads the project's variables before `vercel build`, so CI never needs to write them |
+| `.env.local` isn't on the runner | It's git-ignored, so a CI step would have to rebuild it from GitHub secrets — a second copy of `FIREBASE_ADMIN_PRIVATE_KEY` in another system |
+| Every run would overwrite | `vercel env add --force` replaces values, so a manual dashboard fix would be silently reverted by the next deploy |
+| Nothing is gained | Vercel env changes only take effect on the next deployment anyway, and every deploy here builds fresh |
+
+Use `npm run env:push` **once from your machine** when a value changes (or edit
+it in the dashboard), then redeploy. If you ever want it automated, do it as a
+separate `workflow_dispatch` job with a protected `production` environment —
+never as part of the deploy job that runs on every push.
+
 ### 4. Open a PR against `development`
 
 ```bash
@@ -144,4 +217,7 @@ spamming new ones).
 | `The "--prebuilt" option was used with the target environment "production", but the prebuilt output found in ".vercel/output" was built with target environment "preview"` | `vercel build` defaults to the **preview** target. Build production artifacts with `vercel build --prod` (the workflow does this). Locally: `rm -rf .vercel/output && npx vercel build --prod` before `npx vercel deploy --prebuilt --prod`. |
 | `Secret VERCEL_TOKEN is not set` | Add the three `VERCEL_*` repository secrets (Settings → Secrets and variables → **Actions**). |
 | `Error: Project not found` | `VERCEL_ORG_ID` / `VERCEL_PROJECT_ID` belong to a different team than the token scope. Copy both from `.vercel/project.json` after `vercel link`. |
+| Works locally, broken on Vercel | Variables exist in `.env.local` only — add them under Vercel → Settings → Environment Variables, then redeploy |
+| `/api/profile` returns `503` on Vercel | `FIREBASE_ADMIN_*` not set there (or set only for Preview/Development, not Production) |
+| Login works locally, `auth/unauthorized-domain` on Vercel | Add the deployed domain to Firebase → Authentication → Settings → Authorized domains |
 | Preview comment never appears | The PR must target `development`; the workflow also needs `pull-requests: write` (already set) and a non-fork branch. |
