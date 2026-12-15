@@ -94,7 +94,7 @@ missing, so a misconfigured repo shows the reason instead of a confusing CLI pro
 | Where | Holds | Used by |
 | --- | --- | --- |
 | **GitHub → Settings → Secrets → Actions** | `VERCEL_*` (deploy credentials) | the GitHub Actions workflows |
-| **Vercel → Project → Settings → Environment Variables** | `NEXT_PUBLIC_FIREBASE_*`, `FIREBASE_ADMIN_*`, `NEXT_PUBLIC_APP_NAME` | the app itself at build & runtime |
+| **Vercel → Project → Settings → Environment Variables** | `NEXT_PUBLIC_FIREBASE_*`, `FIREBASE_ADMIN_*` | the app itself at build & runtime |
 | **`.env.local`** (git-ignored) | the same app variables | local `npm run dev` |
 
 The Firebase values are **not** GitHub secrets — the Vercel build pulls them from

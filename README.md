@@ -44,7 +44,6 @@ Then check your config: `npm run check:firebase`.
 
 | Variable | Where | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_APP_NAME` | build | Product name shown in the UI |
 | `NEXT_PUBLIC_FIREBASE_*` | browser | Firebase web config (public) |
 | `FIREBASE_ADMIN_PROJECT_ID` | server | Admin SDK |
 | `FIREBASE_ADMIN_CLIENT_EMAIL` | server | Admin SDK |
@@ -62,7 +61,7 @@ Then check your config: `npm run check:firebase`.
 | `npm run setup:service-account` | Write the Admin credentials from a downloaded service-account `.json` into `.env.local` (no manual key pasting) |
 | `npm run check:firebase` | Verify `.env.local` has every Firebase value (and that it's not a placeholder) |
 | `npm run check:firestore` | Probe Firestore with the service account (read + write + delete test doc) |
-| `npm run check:brand` | Show the product name / footer the app will render (catches a stray `NEXT_PUBLIC_APP_NAME`) |
+| `npm run check:brand` | Show the product name / footer the app will render (the name is a constant — `src/lib/brand.ts`) |
 | `npm run env:push` | Push every variable from `.env.local` to the Vercel project (`--dry-run` to preview) |
 | `npm run deploy:rules` | Deploy Firestore + Storage rules |
 | `npm run firebase:emulators` | Firebase emulator suite |
