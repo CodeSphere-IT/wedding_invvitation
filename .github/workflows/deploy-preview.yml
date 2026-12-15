@@ -48,6 +48,9 @@ jobs:
           done
           exit $missing
 
+      - name: Clear stale prebuilt output
+        run: rm -rf .vercel/output
+
       - name: Pull Vercel environment (preview)
         run: npx --yes vercel@latest pull --yes --environment=preview --token="$VERCEL_TOKEN"
 
