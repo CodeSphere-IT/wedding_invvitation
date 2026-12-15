@@ -12,6 +12,9 @@ profile editing with photo upload, and account settings. Deployed to Vercel thro
 - **Overview** — welcome card, email-verification banner, account summary
 - **Guests & RSVP** — save the whole guest list (name, phone, RSVP, note) one at a
   time or paste 200 at once; every answer is stored in `users/{uid}/guests`
+- **Templates** — add your own wedding invitation design (preview image upload,
+  category, price, features); published designs appear in the public gallery at
+  `/templates`
 - **Messages** — SMS composer with live preview, per-customer history and cost
 - **Profile** — display name + avatar upload to Firebase Storage (4 MB, images only)
 - **Settings** — resend verification, password reset link, sign out, delete account
@@ -27,12 +30,16 @@ profile editing with photo upload, and account settings. Deployed to Vercel thro
 | `/register` | public | Create an account, sends verification email |
 | `/forgot-password` | public | Sends a password reset link |
 | `/dashboard` | signed in | Overview |
+| `/templates` | public | Public gallery of invitation designs |
 | `/dashboard/guests` | signed in | Guest list, bulk save, RSVP + notes |
+| `/dashboard/templates` | signed in | Add / edit / publish invitation designs |
 | `/dashboard/messages` | signed in | SMS composer + per-customer history |
 | `/dashboard/profile` | signed in | Name + photo |
 | `/dashboard/settings` | signed in | Verification, password, danger zone |
 | `GET/PATCH/DELETE /api/profile` | bearer token | Profile read / update / account deletion |
 | `GET/POST/PATCH/DELETE /api/guests` | bearer token | Guest list — bulk save, RSVP, notes, removal |
+| `GET /api/templates` | public | Published designs (`?mine=1` + token → your own) |
+| `POST/PATCH/DELETE /api/templates` | bearer token | Add / edit / publish / remove a design |
 | `GET/POST /api/sms` | bearer token | SMS history / send |
 
 ## Getting started

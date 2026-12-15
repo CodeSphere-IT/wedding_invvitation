@@ -111,7 +111,12 @@ npm run deploy:rules
 - `users/{uid}` — readable by its owner only, **no client writes**.
 - `users/{uid}/guests/{id}` — **no client access at all**; the dashboard reads and
   writes guests through `/api/guests` (Admin SDK).
+- `templates/{id}` — **no client access**; the public gallery reads published
+  designs through `/api/templates` (Admin SDK).
 - `avatars/{uid}/**` — public read, owner-only upload, images < 4 MB.
+- `templates/{uid}/**` — public read, owner-only upload/delete, images < 4 MB
+  (invitation design previews). **Re-deploy the rules** after pulling this change:
+  `npm run deploy:rules`.
 
 ## 5. What happens on sign-up
 
@@ -140,6 +145,31 @@ npm run deploy:rules
 commit. A phone number that is already saved **updates that guest instead of
 duplicating** it, so re-pasting a list is safe. `PATCH` changes one guest
 (RSVP dropdown, note, name, phone) and `DELETE /api/guests?id=…` removes one.
+
+## 7. Invitation designs
+
+`/dashboard/templates` lets a couple add a wedding invitation design; `/templates`
+is the public gallery of everything with `published: true`.
+
+`templates/{id}`:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `ownerUid`, `ownerName` | string | who added it — only the owner can edit or delete |
+| `title` | string | ≤ 90 characters |
+| `description` | string | ≤ 300 characters |
+| `category` | slug | `traditional`, `seal_envelope`, `floral`, `modern`, `hindu_tamil`, `islamic`, `church`, `beach` |
+| `priceLkr` | number | 0 – 5,000,000, displayed as `Rs 5,000` |
+| `features` | string[] | `music`, `editable`, `cover`, `video`, `guest_names` |
+| `imageUrl`, `imagePath` | string | Storage download URL + path (`templates/{uid}/design-…jpg`) |
+| `published` | boolean | hidden designs stay in the dashboard only |
+| `createdAt`, `updatedAt` | Timestamp | server clock |
+
+The browser uploads the preview **straight to Storage** under `templates/{uid}/`
+(the same pattern as avatars), then `POST /api/templates` validates the fields,
+checks the path belongs to the caller and writes the Firestore document. Each
+account can keep 50 designs. The gallery filters on `published` only, so no
+composite index is needed.
 
 ## Troubleshooting
 

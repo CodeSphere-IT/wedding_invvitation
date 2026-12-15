@@ -24,7 +24,13 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
         {children}
       </div>
 
-      <p className="relative z-10 text-xs text-ink-400">{FOOTER_NOTE}</p>
+      <p className="relative z-10 flex flex-wrap items-center justify-center gap-2 text-xs text-ink-400">
+        <Link href="/templates" className="underline-offset-2 transition hover:text-petal-600 hover:underline">
+          Invitation designs
+        </Link>
+        <span aria-hidden="true">·</span>
+        {FOOTER_NOTE}
+      </p>
     </div>
   );
 }

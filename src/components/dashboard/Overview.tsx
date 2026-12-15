@@ -106,6 +106,13 @@ export function Overview() {
             <p className="mt-1 text-xs text-ink-400">Save people in bulk — name, phone, RSVP, note.</p>
           </Link>
           <Link
+            href="/dashboard/templates"
+            className="group rounded-xl border border-ink-200 p-4 transition hover:border-gold-500/60 hover:bg-ivory-50"
+          >
+            <p className="text-sm font-medium text-ink-900">Invitation designs</p>
+            <p className="mt-1 text-xs text-ink-400">Add a design to the public gallery.</p>
+          </Link>
+          <Link
             href="/dashboard/profile"
             className="group rounded-xl border border-ink-200 p-4 transition hover:border-gold-500/60 hover:bg-ivory-50"
           >

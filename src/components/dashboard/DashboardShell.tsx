@@ -39,6 +39,17 @@ const NAV = [
     ),
   },
   {
+    href: "/dashboard/templates",
+    label: "Templates",
+    icon: (
+      <path
+        d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm2 10 3.5-4 2.5 2.8L15 11l3 5H6Zm8-6.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    ),
+  },
+  {
     href: "/dashboard/profile",
     label: "Profile",
     icon: (
