@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AuthAlert } from "@/components/auth/AuthAlert";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { GoogleButton } from "@/components/auth/GoogleButton";
+import { eyebrow, field, label, link, muted, notice, pageTitle, primaryButton } from "@/lib/ui";
 
 export default function RegisterPage() {
   const { user, loading, signUpWithEmail } = useAuth();
@@ -49,32 +50,33 @@ export default function RegisterPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Create your account</h1>
-        <p className="mt-1 text-sm text-zinc-500">Takes less than a minute.</p>
+        <p className={eyebrow}>Start here</p>
+        <h1 className={`mt-2 ${pageTitle}`}>Create your account</h1>
+        <p className={`mt-1 ${muted}`}>Takes less than a minute.</p>
       </div>
 
       <GoogleButton label="Sign up with Google" />
 
-      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-zinc-400">
-        <span className="h-px flex-1 bg-zinc-200" />
+      <div className="flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-ink-300">
+        <span className="h-px flex-1 bg-ink-200" />
         or
-        <span className="h-px flex-1 bg-zinc-200" />
+        <span className="h-px flex-1 bg-ink-200" />
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="block text-sm font-medium text-zinc-700">
+        <label className={label}>
           Full name
           <input
             required
             autoComplete="name"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            className={field}
             placeholder="Nimal Perera"
           />
         </label>
 
-        <label className="block text-sm font-medium text-zinc-700">
+        <label className={label}>
           Email
           <input
             type="email"
@@ -82,13 +84,13 @@ export default function RegisterPage() {
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            className={field}
             placeholder="you@example.com"
           />
         </label>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-zinc-700">
+          <label className={label}>
             Password
             <input
               type="password"
@@ -96,12 +98,12 @@ export default function RegisterPage() {
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className={field}
               placeholder="8+ characters"
             />
           </label>
 
-          <label className="block text-sm font-medium text-zinc-700">
+          <label className={label}>
             Confirm
             <input
               type="password"
@@ -109,33 +111,27 @@ export default function RegisterPage() {
               autoComplete="new-password"
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className={field}
               placeholder="Repeat password"
             />
           </label>
         </div>
 
-        {localError ? (
-          <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{localError}</p>
-        ) : null}
+        {localError ? <p className={notice.error}>{localError}</p> : null}
         <AuthAlert />
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className={primaryButton}>
           {busy ? "Creating account…" : "Create account"}
         </button>
 
-        <p className="text-center text-xs text-zinc-400">
+        <p className="text-center text-xs text-ink-400">
           We&apos;ll send a verification link to your email.
         </p>
       </form>
 
-      <p className="text-center text-sm text-zinc-500">
+      <p className="text-center text-sm text-ink-500">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-indigo-600 hover:underline">
+        <Link href="/login" className={link}>
           Sign in
         </Link>
       </p>

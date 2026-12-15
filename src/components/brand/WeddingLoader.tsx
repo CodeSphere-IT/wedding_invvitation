@@ -43,16 +43,10 @@ export function WeddingLoader({
 }: WeddingLoaderProps) {
   return (
     <div
-      className={`relative isolate flex w-full items-center justify-center overflow-hidden bg-[#fbf7f2] ${
+      className={`vowora-canvas relative isolate flex w-full items-center justify-center overflow-hidden ${
         compact ? "py-16" : "min-h-screen"
       }`}
     >
-      {/* warm glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_32rem_at_50%_-10%,#ffffff_0%,transparent_60%),radial-gradient(38rem_24rem_at_15%_15%,#fdf0ea_0%,transparent_55%),radial-gradient(34rem_22rem_at_85%_10%,#f8f1e6_0%,transparent_55%)]"
-      />
-
       {/* petals */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {PETALS.map((petal) => (
@@ -75,9 +69,9 @@ export function WeddingLoader({
       <div className="relative flex flex-col items-center px-6 text-center">
         {/* interlocking rings + monogram */}
         <div className="relative flex h-28 w-40 items-center justify-center">
-          <span className="lodge-ring absolute left-4 h-20 w-20 rounded-full border-2 border-[#c0a068]" />
-          <span className="lodge-ring lodge-ring-b absolute right-4 h-20 w-20 rounded-full border-2 border-[#c98c84]" />
-          <span className="lodge-halo relative z-10 grid h-16 w-16 place-items-center rounded-full bg-white/85 font-serif text-2xl text-[#a25a52] shadow-sm ring-1 ring-[#e2d2b4]">
+          <span className="lodge-ring absolute left-4 h-20 w-20 rounded-full border-2 border-gold-500" />
+          <span className="lodge-ring lodge-ring-b absolute right-4 h-20 w-20 rounded-full border-2 border-petal-400" />
+          <span className="lodge-halo relative z-10 grid h-16 w-16 place-items-center rounded-full bg-white/85 font-serif text-2xl text-petal-600 shadow-sm ring-1 ring-champagne-200">
             <span className="overflow-hidden relative inline-block h-7 w-6">
               <span className="inline-block">{APP_NAME.charAt(0)}</span>
               <span className="lodge-shimmer pointer-events-none absolute inset-y-0 -left-2 w-3 bg-gradient-to-r from-transparent via-white/90 to-transparent" />
@@ -85,11 +79,11 @@ export function WeddingLoader({
           </span>
         </div>
 
-        <h1 className="mt-7 font-serif text-xl uppercase tracking-[0.45em] text-[#2f2a26]">
+        <h1 className="mt-7 font-serif text-xl uppercase tracking-[0.45em] text-ink-900">
           {APP_NAME}
         </h1>
-        <div className="mt-3 h-px w-24 bg-gradient-to-r from-transparent via-[#c0a068]/70 to-transparent" />
-        <p className="mt-4 text-[0.65rem] uppercase tracking-[0.32em] text-[#8a7d70]">
+        <div className="vowora-rule mt-3 w-24" />
+        <p className="mt-4 text-[0.65rem] uppercase tracking-[0.32em] text-ink-400">
           {subtitle ?? "Wedding planning"}
         </p>
 
@@ -101,7 +95,7 @@ export function WeddingLoader({
         ) : null}
 
         {hint ? (
-          <p className="mt-6 max-w-xs text-xs leading-relaxed text-[#a99c8e]">{hint}</p>
+          <p className="mt-6 max-w-xs text-xs leading-relaxed text-ink-300">{hint}</p>
         ) : null}
       </div>
     </div>

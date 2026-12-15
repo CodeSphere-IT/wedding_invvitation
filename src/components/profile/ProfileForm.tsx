@@ -7,6 +7,15 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { authedJson } from "@/lib/api";
 import { getFirebaseStorage } from "@/lib/firebase/client";
 import type { ProfileResponse } from "@/lib/firebase/types";
+import {
+  card,
+  field,
+  fieldReadOnly,
+  label,
+  notice as noticeClass,
+  primaryButton,
+  secondaryButton,
+} from "@/lib/ui";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -125,7 +134,7 @@ export function ProfileForm() {
         event.preventDefault();
         void save({ displayName: displayName.trim(), photoURL });
       }}
-      className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm"
+      className={`space-y-6 ${card}`}
     >
       <div className="flex flex-wrap items-center gap-5">
         {photoURL ? (
@@ -133,10 +142,10 @@ export function ProfileForm() {
           <img
             src={photoURL}
             alt=""
-            className="h-20 w-20 rounded-full object-cover ring-1 ring-zinc-200"
+            className="h-20 w-20 rounded-full object-cover ring-1 ring-ink-200"
           />
         ) : (
-          <span className="grid h-20 w-20 place-items-center rounded-full bg-indigo-100 text-xl font-semibold text-indigo-700">
+          <span className="grid h-20 w-20 place-items-center rounded-full bg-blush-100 text-xl font-semibold text-petal-600 ring-1 ring-petal-200">
             {(displayName || email || "U").charAt(0).toUpperCase()}
           </span>
         )}
@@ -146,7 +155,7 @@ export function ProfileForm() {
             type="button"
             onClick={() => fileInput.current?.click()}
             disabled={uploading}
-            className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 disabled:opacity-60"
+            className={secondaryButton}
           >
             {uploading ? `Uploading… ${progress ?? 0}%` : "Change photo"}
           </button>
@@ -157,12 +166,12 @@ export function ProfileForm() {
                 setPhotoURL("");
                 void save({ displayName: displayName.trim(), photoURL: "" });
               }}
-              className="ml-2 text-xs font-medium text-zinc-500 underline"
+              className="ml-2 text-xs font-medium text-ink-400 underline underline-offset-2 transition hover:text-petal-600"
             >
               Remove
             </button>
           ) : null}
-          <p className="text-xs text-zinc-400">PNG or JPG, up to 4 MB.</p>
+          <p className="text-xs text-ink-300">PNG or JPG, up to 4 MB.</p>
         </div>
 
         <input
@@ -175,36 +184,32 @@ export function ProfileForm() {
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-zinc-700">
+        <label className={label}>
           Display name
           <input
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
             maxLength={60}
-            className="mt-1.5 w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            className={field}
             placeholder="Your name"
           />
         </label>
 
-        <label className="block text-sm font-medium text-zinc-700">
+        <label className={label}>
           Email
           <input
             value={email}
             readOnly
-            className="mt-1.5 w-full cursor-not-allowed rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-500"
+            className={fieldReadOnly}
           />
-          <span className="mt-1 block text-xs text-zinc-400">
+          <span className="mt-1 block text-xs text-ink-300">
             Email changes go through support — it&apos;s your sign-in identity.
           </span>
         </label>
       </div>
 
       {notice ? (
-        <p
-          className={`rounded-lg p-3 text-sm ${
-            notice.kind === "success" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
-          }`}
-        >
+        <p className={noticeClass[notice.kind]}>
           {notice.message}
         </p>
       ) : null}
@@ -213,7 +218,7 @@ export function ProfileForm() {
         <button
           type="submit"
           disabled={saving || uploading}
-          className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-60"
+          className={`${primaryButton} w-auto`}
         >
           {saving ? "Saving…" : "Save changes"}
         </button>
