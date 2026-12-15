@@ -155,13 +155,21 @@ npm run env:push -- .env.local production             # push (adds/overwrites)
 npm run env:push -- .env.local all                    # production + preview + development
 ```
 
-The script reads `.env.local`, skips empty values, pushes everything through
+It refuses to run until the folder is linked (`.vercel/project.json`) and you are
+logged in, so you get a clear "run `npx vercel login` / `npx vercel link`" instead
+of a wall of CLI errors. Then it reads `.env.local`, skips empty values, pushes everything through
 `vercel env add --force`, redacts server-only values in its output, and reminds
 you to redeploy. Requires `npx vercel login` (or `VERCEL_TOKEN` in the shell).
 
 > There is no way to upload the `.env` file itself to Vercel, and you shouldn't
 > commit it: `FIREBASE_ADMIN_PRIVATE_KEY` is a real secret. Keep `.env.local`
 > local, push the values — never the file.
+
+> ⚠️ `vercel env pull` **overwrites** the target file. Running it as
+> `vercel env pull .env.local` replaces your Firebase values with whatever the
+> Vercel project happens to have (plus `VERCEL_OIDC_TOKEN`). Use
+> `npm run env:pull` instead — it writes to `.env.vercel` so nothing is lost, and
+> copy across only what you need.
 
 **How to tell whether it worked:** on the deployed site, open
 `https://<your-domain>/api/profile` in a browser.

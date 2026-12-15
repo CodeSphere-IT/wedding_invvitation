@@ -10,7 +10,8 @@
  * Environments: production | preview | development | all
  * Requires the Vercel CLI to be logged in (`npx vercel login`) or VERCEL_TOKEN set.
  */
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 
 import { loadEnvFile } from "./lib/env.mjs";
 
@@ -20,6 +21,12 @@ const file = args[0] ?? ".env.local";
 const target = args[1] ?? "production";
 const dryRun = flags.includes("--dry-run");
 const force = !flags.includes("--no-overwrite");
+
+// Windows: `npx` is a .cmd shim — spawn() can't exec it without a shell
+// (ENOENT / EINVAL), so use npx.cmd + shell there.
+const isWindows = process.platform === "win32";
+const NPX = isWindows ? "npx.cmd" : "npx";
+const NPX_SHELL = isWindows;
 
 const ENVIRONMENTS = ["production", "preview", "development"];
 const environments = target === "all" ? ENVIRONMENTS : [target];
@@ -35,9 +42,14 @@ if (!env) {
   process.exit(1);
 }
 
+// `vercel link` / `vercel env pull` inject VERCEL_* values (e.g. the rotating
+// VERCEL_OIDC_TOKEN) into .env.local — they must never be pushed back.
+const isVercelManaged = (key) => key === "VERCEL" || key.startsWith("VERCEL_");
+const skipped = Object.keys(env).filter(isVercelManaged);
+
 const entries = Object.entries(env)
   .map(([key, value]) => [key, (value ?? "").trim()])
-  .filter(([key, value]) => value.length > 0 && !key.startsWith("#"))
+  .filter(([key, value]) => value.length > 0 && !key.startsWith("#") && !isVercelManaged(key))
   .sort(([a], [b]) => a.localeCompare(b));
 
 if (entries.length === 0) {
@@ -45,9 +57,67 @@ if (entries.length === 0) {
   process.exit(1);
 }
 
+// ── Preflight ─────────────────────────────────────────────────────────────
+if (!existsSync(".vercel/project.json")) {
+  console.error(
+    [
+      "",
+      "✗ This folder is not linked to a Vercel project (no .vercel/project.json).",
+      "",
+      "  Run these two commands first:",
+      "    npx vercel login",
+      "    npx vercel link        # choose your project, or create one",
+      "",
+    ].join("\n"),
+  );
+  process.exit(1);
+}
+
+if (!dryRun) {
+  const whoami = spawnSync(NPX, ["--yes", "vercel@latest", "whoami"], {
+    encoding: "utf8",
+    timeout: 120_000,
+    shell: NPX_SHELL,
+  });
+
+  if (whoami.error) {
+    console.error(
+      [
+        "",
+        `✗ Could not run the Vercel CLI: ${whoami.error.message}`,
+        "",
+        "  Check that Node.js is installed correctly (npx must be on PATH),",
+        "  or install the CLI globally:  npm i -g vercel",
+        "",
+      ].join("\n"),
+    );
+    process.exit(1);
+  }
+
+  if (whoami.status !== 0) {
+    console.error(
+      [
+        "",
+        "✗ Not logged in to Vercel.",
+        "",
+        "  Run:  npx vercel login",
+        "  Or:   $env:VERCEL_TOKEN=\"your-token\"   (PowerShell) / export VERCEL_TOKEN=… (bash)",
+        "",
+      ].join("\n"),
+    );
+    process.exit(1);
+  }
+
+  console.log(`  Vercel account: ${whoami.stdout.trim()}\n`);
+}
+
 const secrets = entries.filter(([key]) => !key.startsWith("NEXT_PUBLIC_"));
 
 console.log(`\nPushing ${entries.length} variable(s) from ${file} → ${environments.join(", ")}${dryRun ? "  (dry run)" : ""}\n`);
+if (skipped.length > 0) {
+  console.log(`  ⏭  skipped Vercel-managed keys: ${skipped.join(", ")}\n`);
+}
+
 if (secrets.length > 0) {
   console.log(`  🔒 server-only (never echoed): ${secrets.map(([key]) => key).join(", ")}\n`);
 }
@@ -55,9 +125,9 @@ if (secrets.length > 0) {
 function addVariable(name, value, environment) {
   return new Promise((resolve) => {
     const child = spawn(
-      "npx",
+      NPX,
       ["--yes", "vercel@latest", "env", "add", name, environment, ...(force ? ["--force"] : [])],
-      { stdio: ["pipe", "pipe", "pipe"] },
+      { stdio: ["pipe", "pipe", "pipe"], shell: NPX_SHELL },
     );
 
     let output = "";
@@ -68,12 +138,20 @@ function addVariable(name, value, environment) {
       output += chunk.toString();
     });
 
+    // Without this the process crashes with an unhandled 'error' event
+    // (e.g. "spawn npx ENOENT") halfway through the run.
+    child.on("error", (error) => resolve({ ok: false, output: error.message }));
+
     child.on("close", (code) => resolve({ ok: code === 0, output: output.trim() }));
+
+    child.stdin.on("error", () => {
+      /* the child may exit before reading stdin — the close handler reports it */
+    });
     child.stdin.end(`${value}\n`);
   });
 }
 
-let failures = 0;
+const failedWrites = [];
 
 for (const [name, value] of entries) {
   const masked = name.startsWith("NEXT_PUBLIC_") ? value : "••••••";
@@ -90,7 +168,7 @@ for (const [name, value] of entries) {
     if (result.ok) {
       console.log("added");
     } else {
-      failures += 1;
+      failedWrites.push(`${name} [${environment}]`);
       const reason = result.output.split("\n").filter(Boolean).slice(-1)[0] ?? "failed";
       console.log(`failed — ${reason}`);
     }
@@ -102,8 +180,10 @@ if (dryRun) {
   process.exit(0);
 }
 
-if (failures > 0) {
-  console.log(`\n${failures} write(s) failed. Are you logged in? \`npx vercel login\`\n`);
+if (failedWrites.length > 0) {
+  console.log(`\n${failedWrites.length} write(s) failed:`);
+  for (const name of failedWrites) console.log(`  ✗ ${name}`);
+  console.log("\nRe-run the same command — existing values are overwritten, so it is safe.\n");
   process.exit(1);
 }
 
