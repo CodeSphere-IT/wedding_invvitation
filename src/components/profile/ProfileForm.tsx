@@ -48,8 +48,16 @@ export function ProfileForm() {
         setDisplayName((current) => current || data.profile.displayName);
         setPhotoURL((current) => current || data.profile.photoURL || "");
         setPhone((current) => current || data.profile.phone || "");
-      } catch {
-        // The Auth session still has enough data to edit locally.
+      } catch (error) {
+        // The Auth session still has enough data to edit locally, but say why
+        // the saved profile could not be loaded.
+        setNotice({
+          kind: "error",
+          message:
+            error instanceof Error
+              ? error.message
+              : "Could not load your saved profile. You can still edit and save.",
+        });
       }
     })();
 

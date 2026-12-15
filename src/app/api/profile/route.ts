@@ -1,8 +1,19 @@
 import { Timestamp } from "firebase-admin/firestore";
 
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { FirestoreUnavailableError, withFirestore } from "@/lib/firebase/guard";
 import { normalizePhone } from "@/lib/sms/phone";
 import { jsonError, jsonOk, requireUser } from "@/lib/firebase/verify";
+
+/** Maps a Firestore transport failure to a 503, anything else to a 500. */
+function handleRouteError(scope: string, error: unknown) {
+  if (error instanceof FirestoreUnavailableError) {
+    console.warn(`[${scope}] ${error.message}`);
+    return jsonError(503, error.message);
+  }
+  console.error(`[${scope}]`, error);
+  return jsonError(500, "Unexpected server error. Try again in a moment.");
+}
 
 function toIso(value: unknown): string | null {
   if (value instanceof Timestamp) return value.toDate().toISOString();
@@ -30,25 +41,31 @@ export async function GET(request: Request) {
   const db = getAdminDb();
   if (!db) return jsonError(503, "Firestore is not configured on the server.");
 
-  const ref = db.collection("users").doc(auth.user.uid);
-  let snapshot = await ref.get();
+  try {
+    const ref = db.collection("users").doc(auth.user.uid);
+    let snapshot = await withFirestore(() => ref.get());
 
-  if (!snapshot.exists) {
-    const now = Timestamp.now();
-    await ref.set({
-      uid: auth.user.uid,
-      email: auth.user.email ?? "",
-      displayName: auth.user.name ?? (auth.user.email ?? "Guest").split("@")[0],
-      photoURL: auth.user.picture ?? null,
-      phone: null,
-      role: "user",
-      createdAt: now,
-      updatedAt: now,
-    });
-    snapshot = await ref.get();
+    if (!snapshot.exists) {
+      const now = Timestamp.now();
+      await withFirestore(() =>
+        ref.set({
+          uid: auth.user.uid,
+          email: auth.user.email ?? "",
+          displayName: auth.user.name ?? (auth.user.email ?? "Guest").split("@")[0],
+          photoURL: auth.user.picture ?? null,
+          phone: null,
+          role: "user",
+          createdAt: now,
+          updatedAt: now,
+        }),
+      );
+      snapshot = await withFirestore(() => ref.get());
+    }
+
+    return jsonOk({ profile: serialize(snapshot.data() ?? {}) });
+  } catch (error) {
+    return handleRouteError("api/profile:GET", error);
   }
-
-  return jsonOk({ profile: serialize(snapshot.data() ?? {}) });
 }
 
 /** Updates display name and/or photo URL in Firestore and Firebase Auth. */
@@ -121,16 +138,20 @@ export async function PATCH(request: Request) {
     return jsonError(400, "Nothing to update.");
   }
 
-  const ref = db.collection("users").doc(auth.user.uid);
-  await ref.set(update, { merge: true });
+  try {
+    const ref = db.collection("users").doc(auth.user.uid);
+    await withFirestore(() => ref.set(update, { merge: true }));
 
-  await adminAuth.updateUser(auth.user.uid, {
-    ...(update.displayName !== undefined ? { displayName: update.displayName } : {}),
-    ...(update.photoURL !== undefined ? { photoURL: update.photoURL ?? undefined } : {}),
-  });
+    await adminAuth.updateUser(auth.user.uid, {
+      ...(update.displayName !== undefined ? { displayName: update.displayName } : {}),
+      ...(update.photoURL !== undefined ? { photoURL: update.photoURL ?? undefined } : {}),
+    });
 
-  const snapshot = await ref.get();
-  return jsonOk({ profile: serialize(snapshot.data() ?? {}) });
+    const snapshot = await withFirestore(() => ref.get());
+    return jsonOk({ profile: serialize(snapshot.data() ?? {}) });
+  } catch (error) {
+    return handleRouteError("api/profile:PATCH", error);
+  }
 }
 
 /** Permanently deletes the Firestore mirror and the Firebase Auth user. */
@@ -142,8 +163,11 @@ export async function DELETE(request: Request) {
   const adminAuth = getAdminAuth();
   if (!db || !adminAuth) return jsonError(503, "Firebase Admin is not configured on the server.");
 
-  await db.collection("users").doc(auth.user.uid).delete();
-  await adminAuth.deleteUser(auth.user.uid);
-
-  return jsonOk({ deleted: true });
+  try {
+    await withFirestore(() => db.collection("users").doc(auth.user.uid).delete());
+    await adminAuth.deleteUser(auth.user.uid);
+    return jsonOk({ deleted: true });
+  } catch (error) {
+    return handleRouteError("api/profile:DELETE", error);
+  }
 }
