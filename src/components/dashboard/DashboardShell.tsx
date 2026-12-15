@@ -80,7 +80,7 @@ function DashboardFrame({ children }: { children: ReactNode }) {
   const current = NAV.find((item) => item.href === pathname) ?? NAV[0];
 
   const sidebar = (
-    <div className="flex h-full flex-col gap-6 p-4">
+    <div className="relative z-10 flex h-full flex-col gap-6 p-4">
       <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1">
         <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-sm font-bold text-white shadow-sm">
           {APP_NAME.charAt(0)}
@@ -136,7 +136,7 @@ function DashboardFrame({ children }: { children: ReactNode }) {
       </div>
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 border-r border-ink-200 bg-white/85 backdrop-blur lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-ink-200 bg-white/85 backdrop-blur lg:block">
         {sidebar}
       </aside>
 
