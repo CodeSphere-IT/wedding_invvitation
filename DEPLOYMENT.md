@@ -155,7 +155,9 @@ npm run env:push -- .env.local production             # push (adds/overwrites)
 npm run env:push -- .env.local all                    # production + preview + development
 ```
 
-The script reads `.env.local`, skips empty values, pushes everything through
+It refuses to run until the folder is linked (`.vercel/project.json`) and you are
+logged in, so you get a clear "run `npx vercel login` / `npx vercel link`" instead
+of a wall of CLI errors. Then it reads `.env.local`, skips empty values, pushes everything through
 `vercel env add --force`, redacts server-only values in its output, and reminds
 you to redeploy. Requires `npx vercel login` (or `VERCEL_TOKEN` in the shell).
 

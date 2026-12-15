@@ -10,7 +10,8 @@
  * Environments: production | preview | development | all
  * Requires the Vercel CLI to be logged in (`npx vercel login`) or VERCEL_TOKEN set.
  */
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 
 import { loadEnvFile } from "./lib/env.mjs";
 
@@ -43,6 +44,45 @@ const entries = Object.entries(env)
 if (entries.length === 0) {
   console.error(`\n✗ ${file} has no values to push.\n`);
   process.exit(1);
+}
+
+// ── Preflight ─────────────────────────────────────────────────────────────
+if (!existsSync(".vercel/project.json")) {
+  console.error(
+    [
+      "",
+      "✗ This folder is not linked to a Vercel project (no .vercel/project.json).",
+      "",
+      "  Run these two commands first:",
+      "    npx vercel login",
+      "    npx vercel link        # choose your project, or create one",
+      "",
+    ].join("\n"),
+  );
+  process.exit(1);
+}
+
+if (!dryRun) {
+  const whoami = spawnSync("npx", ["--yes", "vercel@latest", "whoami"], {
+    encoding: "utf8",
+    timeout: 120_000,
+  });
+
+  if (whoami.status !== 0) {
+    console.error(
+      [
+        "",
+        "✗ Not logged in to Vercel.",
+        "",
+        "  Run:  npx vercel login",
+        "  Or:   $env:VERCEL_TOKEN=\"your-token\"   (PowerShell) / export VERCEL_TOKEN=… (bash)",
+        "",
+      ].join("\n"),
+    );
+    process.exit(1);
+  }
+
+  console.log(`  Vercel account: ${whoami.stdout.trim()}\n`);
 }
 
 const secrets = entries.filter(([key]) => !key.startsWith("NEXT_PUBLIC_"));
