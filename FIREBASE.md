@@ -60,6 +60,16 @@ NEXT_PUBLIC_FIREBASE_APP_ID=1:1234567890:web:abcdef
 Restart the dev server afterwards. Until then the UI shows a "Firebase is not
 configured" notice instead of failing.
 
+Verify what you have so far:
+
+```bash
+npm run check:firebase
+```
+
+It prints ✓/!/✗ per variable, flags leftover placeholders, catches a broken
+private key (missing `\n` escapes) and warns when the browser project id and the
+Admin project id don't match. Exit code 1 = something still needs fixing.
+
 ## 3. Service account → server env
 
 Project settings → **Service accounts → Generate new private key**:

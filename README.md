@@ -38,6 +38,7 @@ npm run dev                    # http://localhost:3000
 
 Follow [FIREBASE.md](./FIREBASE.md) to create the project, enable the Google and
 Email/Password providers, and deploy `firestore.rules` / `storage.rules`.
+Then check your config: `npm run check:firebase`.
 
 ## Environment variables
 
@@ -58,6 +59,7 @@ Email/Password providers, and deploy `firestore.rules` / `storage.rules`.
 | `npm start` | Run the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run check:firebase` | Verify `.env.local` has every Firebase value (and that it's not a placeholder) |
 | `npm run deploy:rules` | Deploy Firestore + Storage rules |
 | `npm run firebase:emulators` | Firebase emulator suite |
 
