@@ -128,6 +128,20 @@
   will-change: transform, background-position;
 }
 
+/* Softer variants for content-heavy screens (the dashboard), where the
+   flowers should be felt rather than read. */
+.vowora-flowers-soft {
+  opacity: 0.22;
+  animation-duration: 140s;
+}
+
+.vowora-flowers-faint {
+  opacity: 0.12;
+  animation-duration: 200s;
+  animation-direction: alternate-reverse;
+  background-position: 7rem 5rem;
+}
+
 /* A second, slower and mirrored layer adds depth without a second asset. */
 .vowora-flowers-deep {
   background-position: 8rem 6rem;
