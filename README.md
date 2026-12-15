@@ -61,6 +61,7 @@ Then check your config: `npm run check:firebase`.
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check:firebase` | Verify `.env.local` has every Firebase value (and that it's not a placeholder) |
 | `npm run check:firestore` | Probe Firestore with the service account (read + write + delete test doc) |
+| `npm run env:push` | Push every variable from `.env.local` to the Vercel project (`--dry-run` to preview) |
 | `npm run deploy:rules` | Deploy Firestore + Storage rules |
 | `npm run firebase:emulators` | Firebase emulator suite |
 

@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/**
+ * Pushes the variables from a local .env file into the Vercel project, so you
+ * don't have to paste them one by one in the dashboard.
+ *
+ *   npm run env:push                        # .env.local -> production
+ *   npm run env:push -- .env.local preview  # another file / environment
+ *   npm run env:push -- .env.local all --dry-run   # show what would happen
+ *
+ * Environments: production | preview | development | all
+ * Requires the Vercel CLI to be logged in (`npx vercel login`) or VERCEL_TOKEN set.
+ */
+import { spawn } from "node:child_process";
+
+import { loadEnvFile } from "./lib/env.mjs";
+
+const args = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
+const flags = process.argv.slice(2).filter((arg) => arg.startsWith("--"));
+const file = args[0] ?? ".env.local";
+const target = args[1] ?? "production";
+const dryRun = flags.includes("--dry-run");
+const force = !flags.includes("--no-overwrite");
+
+const ENVIRONMENTS = ["production", "preview", "development"];
+const environments = target === "all" ? ENVIRONMENTS : [target];
+
+if (!environments.every((env) => ENVIRONMENTS.includes(env))) {
+  console.error(`Unknown environment "${target}". Use: ${ENVIRONMENTS.join(", ")}, all`);
+  process.exit(1);
+}
+
+const { env } = loadEnvFile(file);
+if (!env) {
+  console.error(`\n✗ ${file} not found. Copy the template first: cp .env.example .env.local\n`);
+  process.exit(1);
+}
+
+const entries = Object.entries(env)
+  .map(([key, value]) => [key, (value ?? "").trim()])
+  .filter(([key, value]) => value.length > 0 && !key.startsWith("#"))
+  .sort(([a], [b]) => a.localeCompare(b));
+
+if (entries.length === 0) {
+  console.error(`\n✗ ${file} has no values to push.\n`);
+  process.exit(1);
+}
+
+const secrets = entries.filter(([key]) => !key.startsWith("NEXT_PUBLIC_"));
+
+console.log(`\nPushing ${entries.length} variable(s) from ${file} → ${environments.join(", ")}${dryRun ? "  (dry run)" : ""}\n`);
+if (secrets.length > 0) {
+  console.log(`  🔒 server-only (never echoed): ${secrets.map(([key]) => key).join(", ")}\n`);
+}
+
+function addVariable(name, value, environment) {
+  return new Promise((resolve) => {
+    const child = spawn(
+      "npx",
+      ["--yes", "vercel@latest", "env", "add", name, environment, ...(force ? ["--force"] : [])],
+      { stdio: ["pipe", "pipe", "pipe"] },
+    );
+
+    let output = "";
+    child.stdout.on("data", (chunk) => {
+      output += chunk.toString();
+    });
+    child.stderr.on("data", (chunk) => {
+      output += chunk.toString();
+    });
+
+    child.on("close", (code) => resolve({ ok: code === 0, output: output.trim() }));
+    child.stdin.end(`${value}\n`);
+  });
+}
+
+let failures = 0;
+
+for (const [name, value] of entries) {
+  const masked = name.startsWith("NEXT_PUBLIC_") ? value : "••••••";
+
+  for (const environment of environments) {
+    if (dryRun) {
+      console.log(`  · ${name} [${environment}] = ${masked}`);
+      continue;
+    }
+
+    process.stdout.write(`  → ${name} [${environment}] … `);
+    const result = await addVariable(name, value, environment);
+
+    if (result.ok) {
+      console.log("added");
+    } else {
+      failures += 1;
+      const reason = result.output.split("\n").filter(Boolean).slice(-1)[0] ?? "failed";
+      console.log(`failed — ${reason}`);
+    }
+  }
+}
+
+if (dryRun) {
+  console.log("\nDry run only. Re-run without --dry-run to push.\n");
+  process.exit(0);
+}
+
+if (failures > 0) {
+  console.log(`\n${failures} write(s) failed. Are you logged in? \`npx vercel login\`\n`);
+  process.exit(1);
+}
+
+console.log(`
+Done. Redeploy so the new values are picked up:
+
+  Production:  npx vercel --prod          (or push to your production branch)
+  Preview:     push a commit to an open PR
+
+Reminder: NEXT_PUBLIC_* values are baked in at build time — a redeploy is
+required, editing the variable alone changes nothing in an existing deployment.
+`);

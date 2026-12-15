@@ -147,6 +147,22 @@ vercel env add FIREBASE_ADMIN_PRIVATE_KEY production          # one line, keep t
 vercel env pull .env.local
 ```
 
+**Push them all at once** instead of pasting one by one:
+
+```bash
+npm run env:push -- .env.local production --dry-run   # preview what goes where
+npm run env:push -- .env.local production             # push (adds/overwrites)
+npm run env:push -- .env.local all                    # production + preview + development
+```
+
+The script reads `.env.local`, skips empty values, pushes everything through
+`vercel env add --force`, redacts server-only values in its output, and reminds
+you to redeploy. Requires `npx vercel login` (or `VERCEL_TOKEN` in the shell).
+
+> There is no way to upload the `.env` file itself to Vercel, and you shouldn't
+> commit it: `FIREBASE_ADMIN_PRIVATE_KEY` is a real secret. Keep `.env.local`
+> local, push the values — never the file.
+
 **How to tell whether it worked:** on the deployed site, open
 `https://<your-domain>/api/profile` in a browser.
 
