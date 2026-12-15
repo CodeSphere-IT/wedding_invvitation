@@ -75,6 +75,7 @@ export function SmsComposer() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadWarning, setLoadWarning] = useState<string | null>(null);
   const [sent, setSent] = useState<SmsRecord | null>(null);
   const [history, setHistory] = useState<SmsRecord[]>([]);
   const [provider, setProvider] = useState<string>("mock");
@@ -95,8 +96,12 @@ export function SmsComposer() {
         setProvider(list.provider);
         setRate(list.ratePerSegment);
         setHistory(list.messages);
-      } catch {
-        // The composer still works; history just stays empty.
+      } catch (loadError) {
+        setLoadWarning(
+          loadError instanceof Error
+            ? loadError.message
+            : "Could not load your saved phone number or history.",
+        );
       }
     })();
 
@@ -159,6 +164,8 @@ export function SmsComposer() {
             {provider === "mock" ? "Mock mode — nothing is delivered" : `Live · ${provider}`}
           </span>
         </div>
+
+        {loadWarning ? <p className={`mt-4 ${notice.warning}`}>{loadWarning}</p> : null}
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
           {/* ── form ─────────────────────────────────────────────── */}

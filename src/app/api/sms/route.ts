@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 
 import { getAdminDb } from "@/lib/firebase/admin";
+import { FirestoreUnavailableError, withFirestore } from "@/lib/firebase/guard";
 import { jsonError, jsonOk, requireUser } from "@/lib/firebase/verify";
 import { analyzeSms, estimateCostLkr } from "@/lib/sms/segments";
 import { normalizePhone } from "@/lib/sms/phone";
@@ -24,6 +25,15 @@ function tooManySends(uid: string): boolean {
   stamps.push(now);
   recentSends.set(uid, stamps);
   return false;
+}
+
+function handleRouteError(scope: string, error: unknown) {
+  if (error instanceof FirestoreUnavailableError) {
+    console.warn(`[${scope}] ${error.message}`);
+    return jsonError(503, error.message);
+  }
+  console.error(`[${scope}]`, error);
+  return jsonError(500, "Unexpected server error. Try again in a moment.");
 }
 
 function serialize(id: string, data: FirebaseFirestore.DocumentData) {
@@ -52,19 +62,25 @@ export async function GET(request: Request) {
   const db = getAdminDb();
   if (!db) return jsonError(503, "Firestore is not configured on the server.");
 
-  const snapshot = await db
-    .collection("users")
-    .doc(auth.user.uid)
-    .collection("messages")
-    .orderBy("createdAt", "desc")
-    .limit(HISTORY_LIMIT)
-    .get();
+  try {
+    const snapshot = await withFirestore(() =>
+      db
+        .collection("users")
+        .doc(auth.user.uid)
+        .collection("messages")
+        .orderBy("createdAt", "desc")
+        .limit(HISTORY_LIMIT)
+        .get(),
+    );
 
-  return jsonOk({
-    provider: activeProvider(),
-    ratePerSegment: ratePerSegment(),
-    messages: snapshot.docs.map((doc) => serialize(doc.id, doc.data())),
-  });
+    return jsonOk({
+      provider: activeProvider(),
+      ratePerSegment: ratePerSegment(),
+      messages: snapshot.docs.map((doc) => serialize(doc.id, doc.data())),
+    });
+  } catch (error) {
+    return handleRouteError("api/sms:GET", error);
+  }
 }
 
 /** Sends one SMS and records it. */
@@ -124,11 +140,14 @@ export async function POST(request: Request) {
     createdAt: Timestamp.now(),
   };
 
-  const ref = await db
-    .collection("users")
-    .doc(auth.user.uid)
-    .collection("messages")
-    .add(record);
+  let ref;
+  try {
+    ref = await withFirestore(() =>
+      db.collection("users").doc(auth.user.uid).collection("messages").add(record),
+    );
+  } catch (error) {
+    return handleRouteError("api/sms:POST", error);
+  }
 
   if (!result.ok) {
     return jsonError(502, result.error ?? "The SMS provider rejected the message.");

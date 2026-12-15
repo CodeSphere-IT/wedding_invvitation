@@ -11,26 +11,41 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 const adminProjectId =
   process.env.FIREBASE_ADMIN_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
 const adminClientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-const adminPrivateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n");
+const adminPrivateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\\\n/g, "\n");
 
 export const isFirebaseAdminConfigured = Boolean(
   adminProjectId && adminClientEmail && adminPrivateKey,
 );
 
+/**
+ * Some networks (corporate proxies, campus wifi, some ISPs) drop the HTTP/2
+ * gRPC stream that Firestore uses by default. `FIRESTORE_PREFER_REST=true`
+ * makes the Admin SDK talk plain HTTPS instead, which usually works.
+ * `FIRESTORE_EMULATOR_HOST` (set by `npm run firebase:emulators`) is honoured
+ * by the SDK automatically.
+ */
+const preferRest = (process.env.FIRESTORE_PREFER_REST ?? "").trim().toLowerCase() === "true";
+export const usingFirestoreEmulator = Boolean((process.env.FIRESTORE_EMULATOR_HOST ?? "").trim());
+
 let cachedApp: App | null = null;
+let settingsApplied = false;
 
 export function getAdminApp(): App | null {
   if (cachedApp) return cachedApp;
-  if (!isFirebaseAdminConfigured) return null;
+  if (!isFirebaseAdminConfigured && !usingFirestoreEmulator) return null;
 
   cachedApp = getApps().length
     ? getApp()
     : initializeApp({
-        credential: cert({
-          projectId: adminProjectId,
-          clientEmail: adminClientEmail,
-          privateKey: adminPrivateKey,
-        }),
+        ...(isFirebaseAdminConfigured
+          ? {
+              credential: cert({
+                projectId: adminProjectId,
+                clientEmail: adminClientEmail,
+                privateKey: adminPrivateKey,
+              }),
+            }
+          : { projectId: adminProjectId ?? "demo-vowora" }),
       });
 
   return cachedApp;
@@ -38,10 +53,25 @@ export function getAdminApp(): App | null {
 
 export function getAdminDb(): Firestore | null {
   const app = getAdminApp();
-  return app ? getFirestore(app) : null;
+  if (!app) return null;
+
+  const db = getFirestore(app);
+
+  // Settings can only be applied once per Firestore instance.
+  if (!settingsApplied) {
+    db.settings({
+      ignoreUndefinedProperties: true,
+      ...(preferRest ? { preferRest: true } : {}),
+    });
+    settingsApplied = true;
+  }
+
+  return db;
 }
 
 export function getAdminAuth(): Auth | null {
   const app = getAdminApp();
-  return app ? getAuth(app) : null;
+  // The Auth emulator can verify tokens without a service account.
+  if (!app || (!isFirebaseAdminConfigured && !process.env.FIREBASE_AUTH_EMULATOR_HOST)) return null;
+  return getAuth(app);
 }

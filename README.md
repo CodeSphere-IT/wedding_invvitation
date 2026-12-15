@@ -66,6 +66,7 @@ Then check your config: `npm run check:firebase`.
 | `npm run check:firestore` | Probe Firestore with the service account (read + write + delete test doc) |
 | `npm run check:brand` | Show the product name / footer the app will render (the name is a constant — `src/lib/brand.ts`) |
 | `npm run check:sms` | Show the active SMS provider and whether its credentials are set |
+| `npm run check:net` | DNS + TCP 443 probe for Firestore / Auth / Storage ("can this machine reach Firebase?") |
 | `npm run env:push` | Push every variable from `.env.local` to the Vercel project (`--dry-run` to preview) |
 | `npm run deploy:rules` | Deploy Firestore + Storage rules |
 | `npm run firebase:emulators` | Firebase emulator suite |

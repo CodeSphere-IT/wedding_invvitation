@@ -142,3 +142,35 @@ npm run firebase:emulators   # Auth 9099, Firestore 8080, Storage 9199, UI 4000
 The client SDK only talks to emulators if you wire
 `connectAuthEmulator` / `connectFirestoreEmulator` / `connectStorageEmulator`
 inside `src/lib/firebase/client.ts`.
+
+## When Firestore cannot be reached
+
+Symptom in the terminal:
+
+```
+Error: 14 UNAVAILABLE: No connection established.
+Last error: Error: connect EHOSTUNREACH 142.250.182.74:443
+    at GET (src/app/api/profile/route.ts:34:28)
+```
+
+The app could not open a connection to `firestore.googleapis.com`. The code and
+the keys are fine — **this machine cannot reach Google's endpoint**. From now on
+the API answers `503` with a one-line explanation within 8 seconds instead of
+retrying for ~45 s and dumping a gRPC stack trace.
+
+Start with:
+
+```powershell
+npm run check:net      # DNS + TCP 443 for Firestore / Auth / Storage
+```
+
+| What you see | Fix |
+| --- | --- |
+| Nothing resolves / everything ✗ | No internet, or a VPN/proxy is in the way. Turn the VPN off, try a mobile hotspot. |
+| DNS works, TCP fails | Firewall or the network blocks the port. Windows: allow **Node.js** for Private **and** Public networks. |
+| `EHOSTUNREACH` on one specific IP | Corporate / campus network dropping gRPC. Force plain HTTPS — in `.env.local`: `FIRESTORE_PREFER_REST=true`, then restart `npm run dev`. |
+| Still blocked, or you are offline | Use the emulators: `npm run firebase:emulators`, then `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080` and `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` in `.env.local`. The Admin SDK talks to them automatically. |
+| Only the deployed site fails | The Vercel function cannot reach Firestore either — check Vercel → Deployment → Runtime Logs, and that the Admin env vars are set (`npm run env:push`). |
+
+`FIRESTORE_PREFER_REST=true` is also worth pushing to Vercel if the deployed app
+shows the same error (`npm run env:push -- .env.local all`).
