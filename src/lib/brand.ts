@@ -1,24 +1,17 @@
 /**
- * Product identity for the UI (login, sidebar, loading screen, titles).
+ * Product identity — the single source of the name shown across the app:
+ * the loading screen, the auth heading and logo, the dashboard sidebar, the
+ * browser tab title and the footer.
  *
- * `NEXT_PUBLIC_APP_NAME` lets a deployment rename the product. It is read at
- * build time, so a stale value in `.env.local` or in Vercel's env vars shows up
- * everywhere the name is rendered — including the footer — until it is fixed
- * and the project is rebuilt.
+ * The name is a **constant on purpose**. It used to come from
+ * `NEXT_PUBLIC_APP_NAME`, but an environment value that had nothing to do with
+ * the product (a company/workspace name left in `.env.local` or in Vercel's
+ * variables) then appeared in the heading, the logo badge, the tab title and
+ * the copyright line, and `NEXT_PUBLIC_*` is inlined at build time so it
+ * survived until the next rebuild. Hard-coding it makes the branding
+ * impossible to break from the environment.
  */
-const DEFAULT_BRAND = "Vowora";
+export const APP_NAME = "Vowora";
 
-const cleaned = (value: string | undefined) => (value ?? "").trim();
-
-export const APP_NAME = cleaned(process.env.NEXT_PUBLIC_APP_NAME) || DEFAULT_BRAND;
-
-/**
- * Footer line under the auth card.
- *
- * Deliberately built from the *default* brand rather than `APP_NAME`: a company
- * or workspace name configured in the environment must never end up in the
- * customer-facing copyright line. Override explicitly with
- * `NEXT_PUBLIC_COPYRIGHT` when you really want different text.
- */
-export const FOOTER_NOTE =
-  cleaned(process.env.NEXT_PUBLIC_COPYRIGHT) || `Made with love · ${DEFAULT_BRAND}`;
+/** Line under the auth card. */
+export const FOOTER_NOTE = "© CodeSphere-IT. All rights reserved";

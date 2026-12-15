@@ -1,39 +1,45 @@
 #!/usr/bin/env node
 /**
- * Prints the brand values the app will actually render, and warns when
- * NEXT_PUBLIC_APP_NAME has been overridden with something that is not the
- * product name (a company or workspace name, for example).
+ * Shows the brand the app will render. The product name is a constant in
+ * `src/lib/brand.ts` — it cannot be changed from the environment — so this
+ * also flags a stale `NEXT_PUBLIC_APP_NAME` still sitting in `.env.local`
+ * (harmless now, but worth deleting so nobody expects it to do anything).
  *
  *   npm run check:brand
  */
 import { loadEnvFile } from "./lib/env.mjs";
 
-const DEFAULT_BRAND = "Vowora";
-const raw = (loadEnvFile(".env.local").env?.NEXT_PUBLIC_APP_NAME ?? "").trim();
-const name = raw || DEFAULT_BRAND;
-const copyright = (loadEnvFile(".env.local").env?.NEXT_PUBLIC_COPYRIGHT ?? "").trim();
+const APP_NAME = "Vowora";
+const FOOTER_NOTE = "© CodeSphere-IT. All rights reserved";
 
-console.log("\nBrand check — .env.local\n");
-console.log(`  NEXT_PUBLIC_APP_NAME      ${raw ? raw : "(unset)"}`);
-console.log(`  → screens / tab title     ${name}`);
-console.log(`  → page title              ${name} — Wedding planning`);
-console.log(`  → footer                  ${copyright || `Made with love · ${DEFAULT_BRAND}`}`);
+const env = loadEnvFile(".env.local").env ?? {};
+const staleName = (env.NEXT_PUBLIC_APP_NAME ?? "").trim();
+const staleFooter = (env.NEXT_PUBLIC_COPYRIGHT ?? "").trim();
 
-if (raw && raw !== DEFAULT_BRAND) {
+console.log("\nBrand check — src/lib/brand.ts (constants)\n");
+console.log(`  APP_NAME                  ${APP_NAME}`);
+console.log(`  → screens / logo / tabs   ${APP_NAME}`);
+console.log(`  → page title              ${APP_NAME} — Wedding planning`);
+console.log(`  → footer                  ${FOOTER_NOTE}`);
+console.log("\n  ✓ These values cannot be overridden from the environment.\n");
+
+if (staleName) {
   console.log(
     [
-      "",
-      `  ⚠  NEXT_PUBLIC_APP_NAME is "${raw}", not "${DEFAULT_BRAND}".`,
-      "     That value is rendered in the heading, the logo badge, the tab title",
-      "     and (on older builds) the copyright line.",
-      "",
-      "     Fix it in .env.local and in Vercel → Settings → Environment Variables,",
-      "     then restart `npm run dev` / redeploy:",
-      "",
-      "       NEXT_PUBLIC_APP_NAME=Vowora",
+      `  ⚠  .env.local still sets NEXT_PUBLIC_APP_NAME="${staleName}".`,
+      "     It is ignored by the app now — delete the line so the file does not",
+      "     suggest the name is configurable.",
       "",
     ].join("\n"),
   );
-} else {
-  console.log("\n  ✓ The product name is in place.\n");
+}
+
+if (staleFooter) {
+  console.log(
+    [
+      `  ⚠  .env.local still sets NEXT_PUBLIC_COPYRIGHT="${staleFooter}".`,
+      "     It is ignored by the app now — delete the line.",
+      "",
+    ].join("\n"),
+  );
 }
