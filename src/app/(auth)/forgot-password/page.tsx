@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
+import { eyebrow, field, label, link, muted, notice, pageTitle, primaryButton } from "@/lib/ui";
 
 export default function ForgotPasswordPage() {
   const { resetPassword } = useAuth();
@@ -27,20 +28,21 @@ export default function ForgotPasswordPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Reset your password</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className={eyebrow}>No worries</p>
+        <h1 className={`mt-2 ${pageTitle}`}>Reset your password</h1>
+        <p className={`mt-1 ${muted}`}>
           Enter your email and we&apos;ll send you a secure reset link.
         </p>
       </div>
 
       {sent ? (
-        <div className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">
+        <div className={notice.success}>
           If an account exists for <strong>{email}</strong>, a reset link is on its way. Check your
           inbox (and spam folder).
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="block text-sm font-medium text-zinc-700">
+          <label className={label}>
             Email
             <input
               type="email"
@@ -48,23 +50,19 @@ export default function ForgotPasswordPage() {
               autoComplete="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className={field}
               placeholder="you@example.com"
             />
           </label>
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-60"
-          >
+          <button type="submit" disabled={busy} className={primaryButton}>
             {busy ? "Sending…" : "Send reset link"}
           </button>
         </form>
       )}
 
-      <p className="text-center text-sm text-zinc-500">
-        <Link href="/login" className="font-medium text-indigo-600 hover:underline">
+      <p className="text-center text-sm text-ink-500">
+        <Link href="/login" className={link}>
           Back to sign in
         </Link>
       </p>

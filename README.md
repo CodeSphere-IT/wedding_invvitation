@@ -1,8 +1,8 @@
-# Nova — login + dashboard
+# Vowora — login + dashboard
 
-A small, production-shaped Next.js app: **Firebase authentication** (Google +
-email/password), a **protected dashboard**, profile editing with photo upload,
-and account settings. Deployed to Vercel through GitHub Actions.
+**Vowora** — a wedding planning workspace. A production-shaped Next.js app:
+**Firebase authentication** (Google + email/password), a **protected dashboard**,
+profile editing with photo upload, and account settings. Deployed to Vercel through GitHub Actions.
 
 ## Features
 
@@ -38,6 +38,7 @@ npm run dev                    # http://localhost:3000
 
 Follow [FIREBASE.md](./FIREBASE.md) to create the project, enable the Google and
 Email/Password providers, and deploy `firestore.rules` / `storage.rules`.
+Then check your config: `npm run check:firebase`.
 
 ## Environment variables
 
@@ -58,6 +59,11 @@ Email/Password providers, and deploy `firestore.rules` / `storage.rules`.
 | `npm start` | Run the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run setup:service-account` | Write the Admin credentials from a downloaded service-account `.json` into `.env.local` (no manual key pasting) |
+| `npm run check:firebase` | Verify `.env.local` has every Firebase value (and that it's not a placeholder) |
+| `npm run check:firestore` | Probe Firestore with the service account (read + write + delete test doc) |
+| `npm run check:brand` | Show the product name / footer the app will render (catches a stray `NEXT_PUBLIC_APP_NAME`) |
+| `npm run env:push` | Push every variable from `.env.local` to the Vercel project (`--dry-run` to preview) |
 | `npm run deploy:rules` | Deploy Firestore + Storage rules |
 | `npm run firebase:emulators` | Firebase emulator suite |
 

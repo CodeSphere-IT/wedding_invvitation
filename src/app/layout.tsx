@@ -6,10 +6,10 @@ import { APP_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: {
-    default: `${APP_NAME} — Sign in`,
+    default: `${APP_NAME} — Wedding planning`,
     template: `%s · ${APP_NAME}`,
   },
-  description: `Sign in to your ${APP_NAME} dashboard.`,
+  description: `Plan your wedding, together — sign in to ${APP_NAME}.`,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

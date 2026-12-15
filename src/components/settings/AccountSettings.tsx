@@ -5,6 +5,15 @@ import { useState } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { authedJson } from "@/lib/api";
+import {
+  badge,
+  card,
+  dangerButton,
+  link,
+  notice as noticeClass,
+  secondaryButton,
+  sectionTitle,
+} from "@/lib/ui";
 
 export function AccountSettings() {
   const { user, getIdToken, refreshUser, resendVerification, resetPassword, signOut } = useAuth();
@@ -51,24 +60,20 @@ export function AccountSettings() {
     }
   }
 
-  return(
+  return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-        <h3 className="text-sm font-semibold text-zinc-900">Email & verification</h3>
+      <section className={card}>
+        <h3 className={sectionTitle}>Email &amp; verification</h3>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <p className="text-sm text-zinc-600">{user?.email}</p>
-          <span
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-              verified ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"
-            }`}
-          >
+          <p className="text-sm text-ink-700">{user?.email}</p>
+          <span className={verified ? badge.success : badge.warning}>
             {verified ? "Verified" : "Not verified"}
           </span>
           {!verified ? (
             <button
               type="button"
               onClick={() => void handleResend()}
-              className="text-xs font-medium text-indigo-600 hover:underline"
+              className={`text-xs ${link}`}
             >
               Resend verification email
             </button>
@@ -76,9 +81,9 @@ export function AccountSettings() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-        <h3 className="text-sm font-semibold text-zinc-900">Password</h3>
-        <p className="mt-1 text-sm text-zinc-500">
+      <section className={card}>
+        <h3 className={sectionTitle}>Password</h3>
+        <p className="mt-1 text-sm text-ink-500">
           {isPasswordAccount
             ? "We'll email you a secure link to set a new password."
             : "This account signs in with Google, so there's no password to manage."}
@@ -87,28 +92,28 @@ export function AccountSettings() {
           <button
             type="button"
             onClick={() => void handlePasswordReset()}
-            className="mt-4 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
+            className={`mt-4 ${secondaryButton}`}
           >
             Send password reset link
           </button>
         ) : null}
       </section>
 
-      <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-        <h3 className="text-sm font-semibold text-zinc-900">Session</h3>
-        <p className="mt-1 text-sm text-zinc-500">Sign out of this browser.</p>
+      <section className={card}>
+        <h3 className={sectionTitle}>Session</h3>
+        <p className="mt-1 text-sm text-ink-500">Sign out of this browser.</p>
         <button
           type="button"
           onClick={() => void signOut()}
-          className="mt-4 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
+          className={`mt-4 ${secondaryButton}`}
         >
           Sign out
         </button>
       </section>
 
-      <section className="rounded-2xl border border-rose-200 bg-rose-50/60 p-6">
-        <h3 className="text-sm font-semibold text-rose-900">Danger zone</h3>
-        <p className="mt-1 text-sm text-rose-700">
+      <section className="rounded-2xl border border-petal-200 bg-petal-100/50 p-6">
+        <h3 className="text-sm font-semibold text-petal-700">Danger zone</h3>
+        <p className="mt-1 text-sm text-petal-700/90">
           Deleting your account removes your sign-in and profile permanently. This cannot be undone.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -116,23 +121,21 @@ export function AccountSettings() {
             value={confirmText}
             onChange={(event) => setConfirmText(event.target.value)}
             placeholder="Type DELETE to confirm"
-            className="w-56 rounded-lg border border-rose-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-200"
+            className="w-56 rounded-lg border border-petal-300 bg-white px-3 py-2 text-sm text-ink-900 outline-none transition placeholder:text-ink-300 focus:border-petal-500 focus:ring-2 focus:ring-petal-200"
           />
           <button
             type="button"
             disabled={confirmText !== "DELETE" || deleting}
             onClick={() => void handleDelete()}
-            className="rounded-lg bg-rose-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-rose-700 disabled:opacity-40"
+            className={dangerButton}
           >
             {deleting ? "Deleting…" : "Delete account"}
           </button>
         </div>
       </section>
 
-      {message ? (
-        <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>
-      ) : null}
-      {error ? <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p> : null}
+      {message ? <p className={noticeClass.success}>{message}</p> : null}
+      {error ? <p className={noticeClass.error}>{error}</p> : null}
     </div>
   );
 }

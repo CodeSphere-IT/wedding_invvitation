@@ -37,7 +37,12 @@ settings page                          ──ID token──►  DELETE /api/prof
    default; add your production domain (e.g. `your-app.vercel.app`, custom domain).
    > Sandbox preview hosts (`3000-xxxx.e2b.app`) can't be authorised — Firebase
    > has no wildcard support. Test sign-in on `localhost` or a deployed domain.
-4. **Firestore Database → Create database** → production mode (e.g. region `asia-south1`).
+4. **Firestore Database → Create database** → **Standard edition** → location
+   `asia-south1` (Mumbai, closest to Sri Lanka) → **production mode**.
+   Verify afterwards with `npm run check:firestore` (needs step 3's service
+   account first): it reads `users`, writes and deletes a `_health` test doc,
+   and explains `NOT_FOUND` (database missing), `PERMISSION_DENIED` (IAM/API)
+   or a malformed private key.
 5. **Storage → Get started** (same region) for profile photos.
 
 ## 2. Web config → `.env.local`
@@ -60,6 +65,16 @@ NEXT_PUBLIC_FIREBASE_APP_ID=1:1234567890:web:abcdef
 Restart the dev server afterwards. Until then the UI shows a "Firebase is not
 configured" notice instead of failing.
 
+Verify what you have so far:
+
+```bash
+npm run check:firebase
+```
+
+It prints ✓/!/✗ per variable, flags leftover placeholders, catches a broken
+private key (missing `\n` escapes) and warns when the browser project id and the
+Admin project id don't match. Exit code 1 = something still needs fixing.
+
 ## 3. Service account → server env
 
 Project settings → **Service accounts → Generate new private key**:
@@ -72,6 +87,19 @@ FIREBASE_ADMIN_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVA
 
 Keep the `\n` escapes exactly as they appear in the JSON. These are secrets: no
 `NEXT_PUBLIC_` prefix, and add them to Vercel → Settings → Environment Variables.
+
+**Easier — let the CLI do the escaping** (recommended on Windows/PowerShell, where
+quoting a private key by hand usually breaks):
+
+```bash
+npm run setup:service-account -- "C:\Users\you\Downloads\wedding-2130c-firebase-adminsdk-fbsvc-xxxx.json"
+npm run setup:service-account -- "<file.json>" --dry-run   # preview only
+```
+
+It reads `project_id`, `client_email` and `private_key` from the JSON, rewrites
+the three `FIREBASE_ADMIN_*` lines in `.env.local` (converting the key's newlines
+to `\n` escapes, single line), and prints what it changed. The checker accepts
+either the escaped single-line key or a real multi-line quoted one.
 
 ## 4. Deploy the rules
 
