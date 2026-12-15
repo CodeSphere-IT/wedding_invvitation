@@ -36,9 +36,14 @@ if (!env) {
   process.exit(1);
 }
 
+// `vercel link` / `vercel env pull` inject VERCEL_* values (e.g. the rotating
+// VERCEL_OIDC_TOKEN) into .env.local — they must never be pushed back.
+const isVercelManaged = (key) => key === "VERCEL" || key.startsWith("VERCEL_");
+const skipped = Object.keys(env).filter(isVercelManaged);
+
 const entries = Object.entries(env)
   .map(([key, value]) => [key, (value ?? "").trim()])
-  .filter(([key, value]) => value.length > 0 && !key.startsWith("#"))
+  .filter(([key, value]) => value.length > 0 && !key.startsWith("#") && !isVercelManaged(key))
   .sort(([a], [b]) => a.localeCompare(b));
 
 if (entries.length === 0) {
@@ -88,6 +93,10 @@ if (!dryRun) {
 const secrets = entries.filter(([key]) => !key.startsWith("NEXT_PUBLIC_"));
 
 console.log(`\nPushing ${entries.length} variable(s) from ${file} → ${environments.join(", ")}${dryRun ? "  (dry run)" : ""}\n`);
+if (skipped.length > 0) {
+  console.log(`  ⏭  skipped Vercel-managed keys: ${skipped.join(", ")}\n`);
+}
+
 if (secrets.length > 0) {
   console.log(`  🔒 server-only (never echoed): ${secrets.map(([key]) => key).join(", ")}\n`);
 }
