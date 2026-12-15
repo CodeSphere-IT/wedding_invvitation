@@ -130,13 +130,13 @@ function DashboardFrame({ children }: { children: ReactNode }) {
     <div className="vowora-canvas relative isolate min-h-screen">
       {/* Watercolour flowers — the same asset as the sign-in screens, quieter.
           Clipped by their own layer so the sticky header keeps working. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="vowora-flowers vowora-flowers-soft" />
         <div className="vowora-flowers vowora-flowers-faint" />
       </div>
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-ink-200 bg-white/85 backdrop-blur lg:block">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 border-r border-ink-200 bg-white/85 backdrop-blur lg:block">
         {sidebar}
       </aside>
 
@@ -149,13 +149,13 @@ function DashboardFrame({ children }: { children: ReactNode }) {
             onClick={() => setMenuOpen(false)}
             className="absolute inset-0 bg-ink-900/30 backdrop-blur-[1px]"
           />
-          <aside className="absolute inset-y-0 left-0 w-64 border-r border-ink-200 bg-white">
+          <aside className="absolute inset-y-0 left-0 z-10 w-64 border-r border-ink-200 bg-white">
             {sidebar}
           </aside>
         </div>
       ) : null}
 
-      <div className="relative z-10 lg:pl-64">
+      <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-ink-200 bg-white/80 px-4 backdrop-blur sm:px-6">
           <button
             type="button"
