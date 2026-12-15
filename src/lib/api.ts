@@ -1,23 +1,26 @@
 export type ApiError = { ok: false; error: string };
 
+type Method = "GET" | "POST" | "PATCH" | "DELETE";
+
 /**
- * Sends an authenticated JSON request to one of our API routes.
- * Firebase ID tokens are attached as a bearer token, so the route can verify
- * the caller with the Admin SDK before writing to Firestore.
+ * Sends a JSON request to one of our API routes with the Firebase ID token as a
+ * bearer token, so the route can verify the caller before touching Firestore.
  */
 export async function authedJson<T>(
   url: string,
   token: string | null,
-  body: unknown,
-  method: "POST" | "PATCH" = "POST",
+  body?: unknown,
+  method: Method = "POST",
 ): Promise<T> {
+  const hasBody = body !== undefined && method !== "GET";
+
   const response = await fetch(url, {
     method,
     headers: {
-      "content-type": "application/json",
+      ...(hasBody ? { "content-type": "application/json" } : {}),
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify(body),
+    ...(hasBody ? { body: JSON.stringify(body) } : {}),
   });
 
   const payload = (await response.json().catch(() => null)) as (T & Partial<ApiError>) | null;
