@@ -52,21 +52,68 @@ cat .vercel/project.json
 If you prefer no local link: **Vercel Dashboard → Project → Settings → General**
 shows the Project ID, and the team ID is in the team settings.
 
-### 3. Add the three repository secrets
+### 3. Add the repository secrets (GitHub Actions)
+
+The workflows need three secrets. They are **write-only** — GitHub never shows
+the value again, only the name, so keep your own copy somewhere safe.
 
 **Vercel Dashboard → Account Settings → Tokens → Create Token** (scope: the team
-that owns the project), then:
+that owns the project), then either:
+
+**Option A — GitHub web UI**
+
+`https://github.com/<owner>/<repo>/settings/secrets/actions`
+→ **New repository secret** → add each one:
+
+| Secret name | Value comes from |
+| --- | --- |
+| `VERCEL_TOKEN` | the token you just created in Vercel |
+| `VERCEL_ORG_ID` | `orgId` in `.vercel/project.json` (or Vercel team settings → Team ID) |
+| `VERCEL_PROJECT_ID` | `projectId` in `.vercel/project.json` (or Project → Settings → General) |
+
+**Option B — `gh` CLI** (prompts for the value so it never lands in your shell history):
 
 ```bash
-gh secret set VERCEL_TOKEN        # paste the token
-gh secret set VERCEL_ORG_ID       # orgId from .vercel/project.json
-gh secret set VERCEL_PROJECT_ID   # projectId from .vercel/project.json
+gh secret set VERCEL_TOKEN          # paste the token, press Enter
+gh secret set VERCEL_ORG_ID
+gh secret set VERCEL_PROJECT_ID
 ```
 
-or add them in **GitHub → Settings → Secrets and variables → Actions → New repository secret**.
+Or non-interactive, from a local file (works in scripts/CI):
+
+```bash
+gh secret set VERCEL_TOKEN --body "$(cat ~/.vercel-token)"
+gh secret list                      # prints names + updated dates only
+```
 
 The workflows fail fast with a clear `::error::` message if any of the three is
 missing, so a misconfigured repo shows the reason instead of a confusing CLI prompt.
+
+**Don't confuse the two secret stores:**
+
+| Where | Holds | Used by |
+| --- | --- | --- |
+| **GitHub → Settings → Secrets → Actions** | `VERCEL_*` (deploy credentials) | the GitHub Actions workflows |
+| **Vercel → Project → Settings → Environment Variables** | `NEXT_PUBLIC_FIREBASE_*`, `FIREBASE_ADMIN_*`, `NEXT_PUBLIC_APP_NAME` | the app itself at build & runtime |
+| **`.env.local`** (git-ignored) | the same app variables | local `npm run dev` |
+
+The Firebase values are **not** GitHub secrets — the Vercel build pulls them from
+the Vercel project (`vercel pull` in the workflow). Add them once per environment
+(Production + Preview) in the Vercel dashboard, or from the CLI:
+
+```bash
+vercel env add NEXT_PUBLIC_FIREBASE_API_KEY production
+vercel env add NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN production
+vercel env add NEXT_PUBLIC_FIREBASE_PROJECT_ID production
+vercel env add NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET production
+vercel env add NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID production
+vercel env add NEXT_PUBLIC_FIREBASE_APP_ID production
+vercel env add FIREBASE_ADMIN_PROJECT_ID production
+vercel env add FIREBASE_ADMIN_CLIENT_EMAIL production
+vercel env add FIREBASE_ADMIN_PRIVATE_KEY production   # one line, keep the \n escapes
+```
+
+Repeat with `preview` instead of `production` if previews should sign in too.
 
 ### 4. Open a PR against `development`
 
