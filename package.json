@@ -12,6 +12,7 @@
     "firebase:emulators": "npx --yes firebase-tools emulators:start",
     "check:firebase": "node scripts/check-firebase.mjs",
     "check:firestore": "node scripts/check-firestore.mjs",
+    "check:brand": "node scripts/check-brand.mjs",
     "env:push": "node scripts/push-env-to-vercel.mjs",
     "setup:service-account": "node scripts/set-service-account.mjs",
     "env:pull": "npx --yes vercel@latest env pull .env.vercel --yes"
