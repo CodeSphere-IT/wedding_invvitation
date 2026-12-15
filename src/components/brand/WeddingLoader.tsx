@@ -2,24 +2,7 @@
 
 import { APP_NAME } from "@/lib/brand";
 
-/** Deterministic pseudo-random so server and client markup match. */
-function seeded(seed: number) {
-  const value = Math.sin(seed * 12.9898) * 43758.5453;
-  return value - Math.floor(value);
-}
-
-const PETALS = Array.from({ length: 14 }, (_, index) => {
-  const rand = (offset: number) => seeded(index + 1 + offset);
-  return {
-    id: index,
-    left: Math.round(rand(0) * 96),
-    drift: Math.round((rand(1) - 0.5) * 140),
-    delay: Number((rand(2) * 12).toFixed(2)),
-    duration: Number((13 + rand(3) * 10).toFixed(2)),
-    size: Number((0.6 + rand(4) * 0.9).toFixed(2)),
-    heart: rand(5) > 0.55,
-  };
-});
+import { Petals } from "./Petals";
 
 type WeddingLoaderProps = {
   subtitle?: string;
@@ -47,24 +30,7 @@ export function WeddingLoader({
         compact ? "py-16" : "min-h-screen"
       }`}
     >
-      {/* petals */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {PETALS.map((petal) => (
-          <span
-            key={petal.id}
-            className={`lodge-petal select-none ${petal.heart ? "lodge-heart" : ""}`}
-            style={{
-              left: `${petal.left}%`,
-              fontSize: `${petal.size}rem`,
-              animationDelay: `${petal.delay}s`,
-              animationDuration: `${petal.duration}s`,
-              ["--drift" as string]: `${petal.drift}px`,
-            }}
-          >
-            {petal.heart ? "♥" : "❀"}
-          </span>
-        ))}
-      </div>
+      <Petals count={14} />
 
       <div className="relative flex flex-col items-center px-6 text-center">
         {/* interlocking rings + monogram */}
