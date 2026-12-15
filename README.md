@@ -1,8 +1,8 @@
-# Nova — login + dashboard
+# Vowora — login + dashboard
 
-A small, production-shaped Next.js app: **Firebase authentication** (Google +
-email/password), a **protected dashboard**, profile editing with photo upload,
-and account settings. Deployed to Vercel through GitHub Actions.
+**Vowora** — a wedding planning workspace. A production-shaped Next.js app:
+**Firebase authentication** (Google + email/password), a **protected dashboard**,
+profile editing with photo upload, and account settings. Deployed to Vercel through GitHub Actions.
 
 ## Features
 
