@@ -13,28 +13,25 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   const { user, loading, configured } = useAuth();
   const router = useRouter();
 
+  // Keep the UI clean, but tell developers where to look in the console.
+  useEffect(() => {
+    if (configured) return;
+    console.warn(
+      "[Vowora] Firebase is not configured. Copy .env.example to .env.local, fill in the Firebase " +
+        "web config + Admin service account (see FIREBASE.md), then restart the dev server.",
+    );
+  }, [configured]);
+
   useEffect(() => {
     if (!loading && configured && !user) router.replace("/login");
   }, [loading, configured, user, router]);
 
   if (!configured) {
-    return (
-      <WeddingLoader
-        subtitle="Almost ready"
-        hint={
-          <>
-            Firebase isn&apos;t connected yet — add your keys to{" "}
-            <code className="rounded bg-white/70 px-1">.env.local</code> (see{" "}
-            <code className="rounded bg-white/70 px-1">FIREBASE.md</code>) and restart the dev
-            server.
-          </>
-        }
-      />
-    );
+    return <WeddingLoader subtitle="Connecting" progress />;
   }
 
   if (loading || !user) {
-    return <WeddingLoader subtitle="Preparing your day…" />;
+    return <WeddingLoader subtitle="Preparing your day…" progress />;
   }
 
   return <>{children}</>;

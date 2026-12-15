@@ -111,3 +111,48 @@
     animation: none !important;
   }
 }
+
+/* Elegant progress ring shown while the Firebase session resolves. */
+@keyframes vowora-progress-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vowora-progress-fade {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.lodge-progress {
+  position: relative;
+  display: inline-block;
+  height: 1.75rem;
+  width: 1.75rem;
+  border-radius: 9999px;
+  border: 2px solid rgba(224, 210, 186, 0.55);
+  border-top-color: #c0a068;
+  border-right-color: #c98c84;
+  animation: vowora-progress-spin 0.9s linear infinite;
+}
+
+.lodge-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0.3rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(192, 160, 104, 0.35), transparent 70%);
+  animation: vowora-progress-fade 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lodge-progress,
+  .lodge-progress::after {
+    animation: none !important;
+  }
+}

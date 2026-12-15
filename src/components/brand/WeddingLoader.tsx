@@ -24,6 +24,8 @@ const PETALS = Array.from({ length: 14 }, (_, index) => {
 type WeddingLoaderProps = {
   subtitle?: string;
   hint?: React.ReactNode;
+  /** Shows the gold progress ring under the subtitle (connecting state). */
+  progress?: boolean;
   /** Compact version keeps the same look but with less padding. */
   compact?: boolean;
 };
@@ -33,7 +35,12 @@ type WeddingLoaderProps = {
  * falling petals and the Vowora monogram. Pure CSS animation (see globals.css),
  * disabled automatically for `prefers-reduced-motion`.
  */
-export function WeddingLoader({ subtitle, hint, compact = false }: WeddingLoaderProps) {
+export function WeddingLoader({
+  subtitle,
+  hint,
+  progress = false,
+  compact = false,
+}: WeddingLoaderProps) {
   return (
     <div
       className={`relative isolate flex w-full items-center justify-center overflow-hidden bg-[#fbf7f2] ${
@@ -85,6 +92,13 @@ export function WeddingLoader({ subtitle, hint, compact = false }: WeddingLoader
         <p className="mt-4 text-[0.65rem] uppercase tracking-[0.32em] text-[#8a7d70]">
           {subtitle ?? "Wedding planning"}
         </p>
+
+        {progress ? (
+          <div className="mt-7 flex flex-col items-center gap-3" role="status" aria-live="polite">
+            <span className="lodge-progress" aria-hidden="true" />
+            <span className="sr-only">Connecting…</span>
+          </div>
+        ) : null}
 
         {hint ? (
           <p className="mt-6 max-w-xs text-xs leading-relaxed text-[#a99c8e]">{hint}</p>

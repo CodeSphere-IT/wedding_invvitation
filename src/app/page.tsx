@@ -8,7 +8,7 @@ import { WeddingLoader } from "@/components/brand/WeddingLoader";
 
 /** Entry point: send signed-in users to the dashboard, everyone else to login. */
 export default function Home() {
-  const { user, loading, configured } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -16,14 +16,5 @@ export default function Home() {
     router.replace(user ? "/dashboard" : "/login");
   }, [loading, user, router]);
 
-  if (configured) {
-    return <WeddingLoader subtitle="Taking you to your dashboard…" />;
-  }
-
-  return (
-    <WeddingLoader
-      subtitle="Almost ready"
-      hint="Firebase isn't connected yet — add your keys to .env.local (see FIREBASE.md)."
-    />
-  );
+  return <WeddingLoader subtitle="Connecting" progress />;
 }
