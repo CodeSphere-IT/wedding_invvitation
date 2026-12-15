@@ -52,11 +52,11 @@ function Avatar({ src, name, email }: { src: string | null; name: string | null;
     return (
       // Firebase Storage URLs are not in next.config images.remotePatterns.
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt="" className="h-9 w-9 rounded-full object-cover ring-1 ring-zinc-200" />
+      <img src={src} alt="" className="h-9 w-9 rounded-full object-cover ring-1 ring-ink-200" />
     );
   }
   return (
-    <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
+    <span className="grid h-9 w-9 place-items-center rounded-full bg-blush-100 text-xs font-semibold text-petal-600 ring-1 ring-petal-200">
       {initials(name, email)}
     </span>
   );
@@ -71,10 +71,12 @@ function DashboardFrame({ children }: { children: ReactNode }) {
   const sidebar = (
     <div className="flex h-full flex-col gap-6 p-4">
       <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1">
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-sm font-bold text-white shadow-sm">
           {APP_NAME.charAt(0)}
         </span>
-        <span className="text-base font-semibold tracking-tight text-zinc-900">{APP_NAME}</span>
+        <span className="font-serif text-base font-semibold uppercase tracking-[0.18em] text-ink-900">
+          {APP_NAME}
+        </span>
       </Link>
 
       <nav className="flex flex-1 flex-col gap-1">
@@ -87,8 +89,8 @@ function DashboardFrame({ children }: { children: ReactNode }) {
               onClick={() => setMenuOpen(false)}
               className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
                 active
-                  ? "bg-indigo-50 text-indigo-700"
-                  : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+                  ? "bg-blush-100 text-petal-700 ring-1 ring-petal-200/70"
+                  : "text-ink-500 hover:bg-ivory-200 hover:text-ink-900"
               }`}
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
@@ -103,7 +105,7 @@ function DashboardFrame({ children }: { children: ReactNode }) {
       <button
         type="button"
         onClick={() => void signOut()}
-        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
+        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-500 transition hover:bg-ivory-200 hover:text-ink-900"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
           <path d="M15 12H4m4-4-4 4 4 4M10 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8" strokeLinecap="round" strokeLinejoin="round" />
@@ -114,9 +116,9 @@ function DashboardFrame({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-zinc-50">
+    <div className="vowora-canvas min-h-screen">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-zinc-200 bg-white lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-ink-200 bg-white/85 backdrop-blur lg:block">
         {sidebar}
       </aside>
 
@@ -127,20 +129,20 @@ function DashboardFrame({ children }: { children: ReactNode }) {
             type="button"
             aria-label="Close menu"
             onClick={() => setMenuOpen(false)}
-            className="absolute inset-0 bg-zinc-900/30"
+            className="absolute inset-0 bg-ink-900/30 backdrop-blur-[1px]"
           />
-          <aside className="absolute inset-y-0 left-0 w-64 border-r border-zinc-200 bg-white">
+          <aside className="absolute inset-y-0 left-0 w-64 border-r border-ink-200 bg-white">
             {sidebar}
           </aside>
         </div>
       ) : null}
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-zinc-200 bg-white/90 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-ink-200 bg-white/80 px-4 backdrop-blur sm:px-6">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-zinc-200 text-zinc-600 lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-ink-200 text-ink-500 transition hover:border-gold-500/60 hover:text-ink-900 lg:hidden"
             aria-label="Open menu"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -148,12 +150,12 @@ function DashboardFrame({ children }: { children: ReactNode }) {
             </svg>
           </button>
 
-          <h1 className="flex-1 text-sm font-semibold text-zinc-900">{current.label}</h1>
+          <h1 className="flex-1 text-sm font-semibold tracking-wide text-ink-900">{current.label}</h1>
 
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
-              <p className="text-xs font-medium text-zinc-900">{user?.displayName ?? "Guest"}</p>
-              <p className="text-[0.6875rem] text-zinc-500">{user?.email}</p>
+              <p className="text-xs font-medium text-ink-900">{user?.displayName ?? "Guest"}</p>
+              <p className="text-[0.6875rem] text-ink-400">{user?.email}</p>
             </div>
             <Avatar src={user?.photoURL ?? null} name={user?.displayName ?? null} email={user?.email ?? null} />
           </div>

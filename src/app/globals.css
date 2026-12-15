@@ -1,8 +1,61 @@
 @import "@fontsource-variable/inter";
 @import "tailwindcss";
 
+/* ─── Vowora palette ──────────────────────────────────────────────────────
+   The whole app draws from this one warm, wedding-toned palette — the same
+   colours as the loading screen. Components never hardcode a hex value; they
+   use the Tailwind utilities generated from these tokens (bg-ivory-100,
+   text-ink-900, border-ink-200, …). See THEME.md for the table and contrast
+   numbers. */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+
+  /* Canvas — ivory paper */
+  --color-ivory-50: #fefcf9;
+  --color-ivory-100: #fbf7f2;
+  --color-ivory-200: #f5eee5;
+  --color-ivory-300: #ece3d8;
+
+  /* Soft blush + champagne glows */
+  --color-blush-100: #fdf0ea;
+  --color-blush-200: #f9e2d9;
+  --color-champagne-100: #f8f1e6;
+  --color-champagne-200: #e2d2b4;
+  --color-champagne-300: #d9c7a3;
+
+  /* Petals — the rose family (primary action colour) */
+  --color-petal-100: #f7e6e2;
+  --color-petal-200: #e8c9c2;
+  --color-petal-300: #dba9a0;
+  --color-petal-400: #c98c84;
+  --color-petal-500: #b8746b;
+  --color-petal-600: #a25a52;
+  --color-petal-700: #8c4a43;
+
+  /* Gold — antique metal (rings, accents, focus) */
+  --color-gold-200: #ebdfc4;
+  --color-gold-300: #dcc79b;
+  --color-gold-400: #cdb27c;
+  --color-gold-500: #c0a068;
+  --color-gold-600: #a8894f;
+  --color-gold-700: #8f7238;
+  --color-gold-800: #6f5a28;
+
+  /* Ink — warm neutrals for text and hairlines */
+  --color-ink-100: #ece5db;
+  --color-ink-200: #ddd3c7;
+  --color-ink-300: #a99c8e;
+  --color-ink-400: #8a7d70;
+  --color-ink-500: #6f6459;
+  --color-ink-700: #4a423b;
+  --color-ink-900: #2f2a26;
+
+  /* Sage — the one cool note, used only for "success" */
+  --color-sage-50: #eef2ea;
+  --color-sage-200: #cdd8c6;
+  --color-sage-600: #5f7a5a;
+  --color-sage-700: #4d6348;
 }
 
 @layer base {
@@ -12,15 +65,45 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-zinc-50);
-    color: var(--color-zinc-900);
+    background-color: var(--color-ivory-100);
+    color: var(--color-ink-900);
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background-color: var(--color-indigo-100);
-    color: var(--color-indigo-900);
+    background-color: var(--color-petal-200);
+    color: var(--color-ink-900);
   }
+
+  /* Browser autofill keeps the paper feel instead of flashing blue. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-ink-900);
+    box-shadow: 0 0 0 1000px var(--color-ivory-50) inset;
+  }
+}
+
+/* ─── Warm canvas ─────────────────────────────────────────────────────────
+   Ivory paper with three soft glows. Shared by the loading screen, the auth
+   pages and the dashboard so every screen feels like the same invitation. */
+.vowora-canvas {
+  background-color: var(--color-ivory-100);
+  background-image:
+    radial-gradient(60rem 32rem at 50% -10%, #ffffff 0%, transparent 60%),
+    radial-gradient(38rem 24rem at 15% 15%, var(--color-blush-100) 0%, transparent 55%),
+    radial-gradient(34rem 24rem at 85% 10%, var(--color-champagne-100) 0%, transparent 55%);
+}
+
+/* Hairline that fades out at both ends — used under headings. */
+.vowora-rule {
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-gold-500),
+    transparent
+  );
+  opacity: 0.7;
 }
 
 /* ─── Wedding loader animations (Vowora) ──────────────────────────────────
@@ -66,17 +149,27 @@
 @keyframes vowora-halo {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(192, 160, 104, 0.35);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-gold-500) 35%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 14px rgba(192, 160, 104, 0);
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-gold-500) 0%, transparent);
+  }
+}
+
+@keyframes vowora-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
   }
 }
 
 .lodge-petal {
   position: absolute;
   bottom: -3rem;
-  color: #e8c9c2;
+  color: var(--color-petal-200);
   animation-name: vowora-float;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -84,7 +177,7 @@
 }
 
 .lodge-heart {
-  color: #c98c84;
+  color: var(--color-petal-400);
 }
 
 .lodge-ring {
@@ -103,13 +196,9 @@
   animation: vowora-shimmer 4.5s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lodge-petal,
-  .lodge-ring,
-  .lodge-halo,
-  .lodge-shimmer {
-    animation: none !important;
-  }
+.lodge-sway {
+  animation: vowora-sway 6s ease-in-out infinite;
+  transform-origin: bottom center;
 }
 
 /* Elegant progress ring shown while the Firebase session resolves. */
@@ -135,9 +224,9 @@
   height: 1.75rem;
   width: 1.75rem;
   border-radius: 9999px;
-  border: 2px solid rgba(224, 210, 186, 0.55);
-  border-top-color: #c0a068;
-  border-right-color: #c98c84;
+  border: 2px solid color-mix(in srgb, var(--color-champagne-200) 55%, transparent);
+  border-top-color: var(--color-gold-500);
+  border-right-color: var(--color-petal-400);
   animation: vowora-progress-spin 0.9s linear infinite;
 }
 
@@ -146,11 +235,20 @@
   position: absolute;
   inset: 0.3rem;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(192, 160, 104, 0.35), transparent 70%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-gold-500) 35%, transparent),
+    transparent 70%
+  );
   animation: vowora-progress-fade 1.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lodge-petal,
+  .lodge-ring,
+  .lodge-halo,
+  .lodge-shimmer,
+  .lodge-sway,
   .lodge-progress,
   .lodge-progress::after {
     animation: none !important;
