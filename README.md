@@ -48,6 +48,9 @@ Then check your config: `npm run check:firebase`.
 | `FIREBASE_ADMIN_PROJECT_ID` | server | Admin SDK |
 | `FIREBASE_ADMIN_CLIENT_EMAIL` | server | Admin SDK |
 | `FIREBASE_ADMIN_PRIVATE_KEY` | server | Admin SDK private key (`\n` escaped) |
+| `SMS_PROVIDER` | server | `mock` (default) / `notify` / `textlk` / `twilio` — see [SMS.md](SMS.md) |
+| `SMS_SENDER_ID`, `SMS_RATE_LKR` | server | Sender ID and per-segment price used for the estimate |
+| `NOTIFY_*`, `TEXTLK_*`, `TWILIO_*` | server | Provider credentials (only the chosen provider's are needed) |
 
 ## Scripts
 
@@ -62,6 +65,7 @@ Then check your config: `npm run check:firebase`.
 | `npm run check:firebase` | Verify `.env.local` has every Firebase value (and that it's not a placeholder) |
 | `npm run check:firestore` | Probe Firestore with the service account (read + write + delete test doc) |
 | `npm run check:brand` | Show the product name / footer the app will render (the name is a constant — `src/lib/brand.ts`) |
+| `npm run check:sms` | Show the active SMS provider and whether its credentials are set |
 | `npm run env:push` | Push every variable from `.env.local` to the Vercel project (`--dry-run` to preview) |
 | `npm run deploy:rules` | Deploy Firestore + Storage rules |
 | `npm run firebase:emulators` | Firebase emulator suite |
