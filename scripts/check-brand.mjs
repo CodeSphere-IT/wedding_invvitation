@@ -10,7 +10,7 @@
 import { loadEnvFile } from "./lib/env.mjs";
 
 const APP_NAME = "Vowora";
-const FOOTER_NOTE = `Made with love · ${APP_NAME}`;
+const FOOTER_NOTE = "© CodeSphere-IT. All rights reserved";
 
 const env = loadEnvFile(".env.local").env ?? {};
 const staleName = (env.NEXT_PUBLIC_APP_NAME ?? "").trim();

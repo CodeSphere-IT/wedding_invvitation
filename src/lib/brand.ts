@@ -14,4 +14,4 @@
 export const APP_NAME = "Vowora";
 
 /** Line under the auth card. */
-export const FOOTER_NOTE = `Made with love · ${APP_NAME}`;
+export const FOOTER_NOTE = "© CodeSphere-IT. All rights reserved";

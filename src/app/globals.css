@@ -94,6 +94,49 @@
     radial-gradient(34rem 24rem at 85% 10%, var(--color-champagne-100) 0%, transparent 55%);
 }
 
+/* ─── Floral canvas ───────────────────────────────────────────────────────
+   Seamless watercolor tile (public/images/floral-canvas.webp) that drifts and
+   breathes very slowly behind the auth screens. The radial mask keeps the
+   middle of the screen calm so the sign-in card always sits on quiet paper. */
+@keyframes vowora-bloom {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+    background-position: 0 0;
+  }
+  50% {
+    transform: scale(1.06) translate3d(-1%, -1.2%, 0);
+    background-position: 2rem 1.5rem;
+  }
+  100% {
+    transform: scale(1.03) translate3d(1%, 1.2%, 0);
+    background-position: 4rem 3rem;
+  }
+}
+
+.vowora-flowers {
+  position: absolute;
+  inset: -6%;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("/images/floral-canvas.webp");
+  background-repeat: repeat;
+  background-size: 42rem auto;
+  opacity: 0.5;
+  animation: vowora-bloom 90s ease-in-out infinite alternate;
+  mask-image: radial-gradient(78% 68% at 50% 45%, transparent 16%, #000 66%);
+  -webkit-mask-image: radial-gradient(78% 68% at 50% 45%, transparent 16%, #000 66%);
+  will-change: transform, background-position;
+}
+
+/* A second, slower and mirrored layer adds depth without a second asset. */
+.vowora-flowers-deep {
+  background-position: 8rem 6rem;
+  opacity: 0.28;
+  animation-duration: 150s;
+  animation-direction: alternate-reverse;
+  transform: scaleX(-1);
+}
+
 /* Hairline that fades out at both ends — used under headings. */
 .vowora-rule {
   height: 1px;
@@ -250,7 +293,8 @@
   .lodge-shimmer,
   .lodge-sway,
   .lodge-progress,
-  .lodge-progress::after {
+  .lodge-progress::after,
+  .vowora-flowers {
     animation: none !important;
   }
 }
