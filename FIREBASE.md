@@ -37,7 +37,12 @@ settings page                          ──ID token──►  DELETE /api/prof
    default; add your production domain (e.g. `your-app.vercel.app`, custom domain).
    > Sandbox preview hosts (`3000-xxxx.e2b.app`) can't be authorised — Firebase
    > has no wildcard support. Test sign-in on `localhost` or a deployed domain.
-4. **Firestore Database → Create database** → production mode (e.g. region `asia-south1`).
+4. **Firestore Database → Create database** → **Standard edition** → location
+   `asia-south1` (Mumbai, closest to Sri Lanka) → **production mode**.
+   Verify afterwards with `npm run check:firestore` (needs step 3's service
+   account first): it reads `users`, writes and deletes a `_health` test doc,
+   and explains `NOT_FOUND` (database missing), `PERMISSION_DENIED` (IAM/API)
+   or a malformed private key.
 5. **Storage → Get started** (same region) for profile photos.
 
 ## 2. Web config → `.env.local`

@@ -60,6 +60,7 @@ Then check your config: `npm run check:firebase`.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check:firebase` | Verify `.env.local` has every Firebase value (and that it's not a placeholder) |
+| `npm run check:firestore` | Probe Firestore with the service account (read + write + delete test doc) |
 | `npm run deploy:rules` | Deploy Firestore + Storage rules |
 | `npm run firebase:emulators` | Firebase emulator suite |
 
