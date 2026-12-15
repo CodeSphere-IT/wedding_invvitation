@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
-import { APP_NAME } from "@/lib/brand";
+import { WeddingLoader } from "@/components/brand/WeddingLoader";
 
 /** Entry point: send signed-in users to the dashboard, everyone else to login. */
 export default function Home() {
@@ -16,16 +16,14 @@ export default function Home() {
     router.replace(user ? "/dashboard" : "/login");
   }, [loading, user, router]);
 
+  if (configured) {
+    return <WeddingLoader subtitle="Taking you to your dashboard…" />;
+  }
+
   return (
-    <main className="grid min-h-screen place-items-center bg-zinc-50">
-      <div className="flex flex-col items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-xl bg-indigo-600 text-base font-bold text-white">
-          {APP_NAME.charAt(0)}
-        </span>
-        <p className="text-sm text-zinc-400">
-          {configured ? "Loading your workspace…" : "Firebase is not configured"}
-        </p>
-      </div>
-    </main>
+    <WeddingLoader
+      subtitle="Almost ready"
+      hint="Firebase isn't connected yet — add your keys to .env.local (see FIREBASE.md)."
+    />
   );
 }
