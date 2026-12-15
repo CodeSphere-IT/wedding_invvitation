@@ -116,7 +116,14 @@ function DashboardFrame({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="vowora-canvas min-h-screen">
+    <div className="vowora-canvas relative isolate min-h-screen">
+      {/* Watercolour flowers — the same asset as the sign-in screens, quieter.
+          Clipped by their own layer so the sticky header keeps working. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="vowora-flowers vowora-flowers-soft" />
+        <div className="vowora-flowers vowora-flowers-faint" />
+      </div>
+
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-ink-200 bg-white/85 backdrop-blur lg:block">
         {sidebar}
@@ -137,7 +144,7 @@ function DashboardFrame({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
-      <div className="lg:pl-64">
+      <div className="relative z-10 lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-ink-200 bg-white/80 px-4 backdrop-blur sm:px-6">
           <button
             type="button"
