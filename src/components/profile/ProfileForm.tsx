@@ -29,6 +29,7 @@ export function ProfileForm() {
   const [displayName, setDisplayName] = useState(user?.displayName ?? "");
   const [photoURL, setPhotoURL] = useState(user?.photoURL ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
+  const [phone, setPhone] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
@@ -46,6 +47,7 @@ export function ProfileForm() {
         setEmail(data.profile.email);
         setDisplayName((current) => current || data.profile.displayName);
         setPhotoURL((current) => current || data.profile.photoURL || "");
+        setPhone((current) => current || data.profile.phone || "");
       } catch {
         // The Auth session still has enough data to edit locally.
       }
@@ -56,7 +58,7 @@ export function ProfileForm() {
     };
   }, [getIdToken]);
 
-  async function save(next: { displayName: string; photoURL: string }) {
+  async function save(next: { displayName: string; photoURL: string; phone: string }) {
     setSaving(true);
     setNotice(null);
     try {
@@ -114,7 +116,7 @@ export function ProfileForm() {
         try {
           const url = await getDownloadURL(task.snapshot.ref);
           setPhotoURL(url);
-          await save({ displayName, photoURL: url });
+          await save({ displayName, photoURL: url, phone });
         } catch (error) {
           setNotice({
             kind: "error",
@@ -132,7 +134,7 @@ export function ProfileForm() {
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        void save({ displayName: displayName.trim(), photoURL });
+        void save({ displayName: displayName.trim(), photoURL, phone });
       }}
       className={`space-y-6 ${card}`}
     >
@@ -164,7 +166,7 @@ export function ProfileForm() {
               type="button"
               onClick={() => {
                 setPhotoURL("");
-                void save({ displayName: displayName.trim(), photoURL: "" });
+                void save({ displayName: displayName.trim(), photoURL: "", phone });
               }}
               className="ml-2 text-xs font-medium text-ink-400 underline underline-offset-2 transition hover:text-petal-600"
             >
@@ -206,6 +208,23 @@ export function ProfileForm() {
             Email changes go through support — it&apos;s your sign-in identity.
           </span>
         </label>
+
+        <label className={label}>
+          Phone
+          <input
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            inputMode="tel"
+            maxLength={20}
+            className={field}
+            placeholder="+94 77 123 4567"
+          />
+          <span className="mt-1 block text-xs text-ink-300">
+            Used for SMS from the Messages page. Sri Lankan numbers: 0771234567 is fine.
+          </span>
+        </label>
+
+        <div className="hidden sm:block" />
       </div>
 
       {notice ? (

@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { normalizePhone } from "@/lib/sms/phone";
 import { jsonError, jsonOk, requireUser } from "@/lib/firebase/verify";
 
 function toIso(value: unknown): string | null {
@@ -14,6 +15,7 @@ function serialize(data: FirebaseFirestore.DocumentData) {
     email: String(data.email ?? ""),
     displayName: String(data.displayName ?? ""),
     photoURL: (data.photoURL as string | null) ?? null,
+    phone: (data.phone as string | null) ?? null,
     role: (data.role as "user" | "admin") ?? "user",
     createdAt: toIso(data.createdAt),
     updatedAt: toIso(data.updatedAt),
@@ -38,6 +40,7 @@ export async function GET(request: Request) {
       email: auth.user.email ?? "",
       displayName: auth.user.name ?? (auth.user.email ?? "Guest").split("@")[0],
       photoURL: auth.user.picture ?? null,
+      phone: null,
       role: "user",
       createdAt: now,
       updatedAt: now,
@@ -57,14 +60,19 @@ export async function PATCH(request: Request) {
   const adminAuth = getAdminAuth();
   if (!db || !adminAuth) return jsonError(503, "Firebase Admin is not configured on the server.");
 
-  let body: { displayName?: unknown; photoURL?: unknown };
+  let body: { displayName?: unknown; photoURL?: unknown; phone?: unknown };
   try {
     body = (await request.json()) as typeof body;
   } catch {
     return jsonError(400, "Invalid JSON body.");
   }
 
-  const update: { displayName?: string; photoURL?: string | null; updatedAt: Timestamp } = {
+  const update: {
+    displayName?: string;
+    photoURL?: string | null;
+    phone?: string | null;
+    updatedAt: Timestamp;
+  } = {
     updatedAt: Timestamp.now(),
   };
 
@@ -89,7 +97,27 @@ export async function PATCH(request: Request) {
     update.photoURL = photoURL || null;
   }
 
-  if (update.displayName === undefined && update.photoURL === undefined) {
+  if (body.phone !== undefined) {
+    if (body.phone !== null && typeof body.phone !== "string") {
+      return jsonError(400, "phone must be a string or null.");
+    }
+    const raw = typeof body.phone === "string" ? body.phone.trim() : "";
+    if (!raw) {
+      update.phone = null;
+    } else {
+      const normalized = normalizePhone(raw);
+      if (!normalized) {
+        return jsonError(400, "That phone number does not look right. Use +94 77 123 4567.");
+      }
+      update.phone = normalized;
+    }
+  }
+
+  if (
+    update.displayName === undefined &&
+    update.photoURL === undefined &&
+    update.phone === undefined
+  ) {
     return jsonError(400, "Nothing to update.");
   }
 
