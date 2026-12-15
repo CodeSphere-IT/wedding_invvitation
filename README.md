@@ -10,6 +10,9 @@ profile editing with photo upload, and account settings. Deployed to Vercel thro
   email verification, password reset, and friendly error messages
 - **Protected dashboard** — sidebar + top bar shell, responsive drawer on mobile
 - **Overview** — welcome card, email-verification banner, account summary
+- **Guests & RSVP** — save the whole guest list (name, phone, RSVP, note) one at a
+  time or paste 200 at once; every answer is stored in `users/{uid}/guests`
+- **Messages** — SMS composer with live preview, per-customer history and cost
 - **Profile** — display name + avatar upload to Firebase Storage (4 MB, images only)
 - **Settings** — resend verification, password reset link, sign out, delete account
 - **Secure by default** — writes go through API routes verified with the Admin SDK;
@@ -24,9 +27,13 @@ profile editing with photo upload, and account settings. Deployed to Vercel thro
 | `/register` | public | Create an account, sends verification email |
 | `/forgot-password` | public | Sends a password reset link |
 | `/dashboard` | signed in | Overview |
+| `/dashboard/guests` | signed in | Guest list, bulk save, RSVP + notes |
+| `/dashboard/messages` | signed in | SMS composer + per-customer history |
 | `/dashboard/profile` | signed in | Name + photo |
 | `/dashboard/settings` | signed in | Verification, password, danger zone |
 | `GET/PATCH/DELETE /api/profile` | bearer token | Profile read / update / account deletion |
+| `GET/POST/PATCH/DELETE /api/guests` | bearer token | Guest list — bulk save, RSVP, notes, removal |
+| `GET/POST /api/sms` | bearer token | SMS history / send |
 
 ## Getting started
 

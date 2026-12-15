@@ -105,7 +105,6 @@ export function SmsComposer() {
   const [loadWarning, setLoadWarning] = useState<string | null>(null);
   const [sent, setSent] = useState<SmsRecord | null>(null);
   const [history, setHistory] = useState<SmsRecord[]>([]);
-  const [provider, setProvider] = useState<string>("mock");
 
   useEffect(() => {
     let cancelled = false;
@@ -119,7 +118,6 @@ export function SmsComposer() {
         ]);
         if (cancelled) return;
         if (profile.profile.phone) setTo(profile.profile.phone);
-        setProvider(list.provider);
         setHistory(list.messages);
       } catch (loadError) {
         setLoadWarning(
@@ -158,7 +156,6 @@ export function SmsComposer() {
       setSent(result.message);
       const list = await authedJson<ListResponse>("/api/sms", token, undefined, "GET");
       setHistory(list.messages);
-      setProvider(list.provider);
     } catch (sendError) {
       setError(sendError instanceof Error ? sendError.message : "Could not send the message.");
     } finally {
@@ -169,20 +166,9 @@ export function SmsComposer() {
   return (
     <div className="space-y-6">
       <section className={card}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className={eyebrow}>Compose</p>
-            <h3 className={`mt-1 ${sectionTitle}`}>Send an SMS</h3>
-          </div>
-          <span
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-              provider === "mock"
-                ? "bg-champagne-100 text-gold-800 ring-1 ring-gold-500/40"
-                : "bg-sage-50 text-sage-700"
-            }`}
-          >
-            {provider === "mock" ? "Mock mode — nothing is delivered" : `Live · ${provider}`}
-          </span>
+        <div>
+          <p className={eyebrow}>Compose</p>
+          <h3 className={`mt-1 ${sectionTitle}`}>Send an SMS</h3>
         </div>
 
         {loadWarning ? <p className={`mt-4 ${notice.warning}`}>{loadWarning}</p> : null}

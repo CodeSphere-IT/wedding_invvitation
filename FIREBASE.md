@@ -109,6 +109,8 @@ npm run deploy:rules
 ```
 
 - `users/{uid}` — readable by its owner only, **no client writes**.
+- `users/{uid}/guests/{id}` — **no client access at all**; the dashboard reads and
+  writes guests through `/api/guests` (Admin SDK).
 - `avatars/{uid}/**` — public read, owner-only upload, images < 4 MB.
 
 ## 5. What happens on sign-up
@@ -119,6 +121,25 @@ npm run deploy:rules
    `users/{uid}` (`displayName`, `photoURL`, `role: "user"`, timestamps).
 3. Profile edits are written through `PATCH /api/profile`, which also updates the
    Firebase Auth record so the ID token carries the new name/photo.
+
+## 6. The guest list
+
+`/dashboard/guests` saves the wedding guest list into
+`users/{uid}/guests/{id}`:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `name` | string | required, ≤ 120 characters |
+| `phone` | string \| null | E.164 (`+94771234567`) — `0771234567` and `+94 77 123 4567` are normalised |
+| `rsvp` | `joining` \| `not_sure` \| `cannot` | the three dropdown answers |
+| `note` | string | ≤ 500 characters, the "leave a note" box |
+| `createdAt`, `updatedAt` | Timestamp | server clock |
+
+`POST /api/guests` accepts one guest (`{ name, phone, rsvp, note }`) or a list
+(`{ guests: [...] }`, up to 200 per save) and writes them in a single batch
+commit. A phone number that is already saved **updates that guest instead of
+duplicating** it, so re-pasting a list is safe. `PATCH` changes one guest
+(RSVP dropdown, note, name, phone) and `DELETE /api/guests?id=…` removes one.
 
 ## Troubleshooting
 

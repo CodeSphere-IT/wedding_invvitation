@@ -28,6 +28,17 @@ const NAV = [
     ),
   },
   {
+    href: "/dashboard/guests",
+    label: "Guests",
+    icon: (
+      <path
+        d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 19v-2c0-1.7 2-3 4.5-3s4.5 1.3 4.5 3v2H3Zm11.5 0v-2c0-1.3-.7-2.3-1.8-3H15c2.5 0 4.5 1.3 4.5 3v2h-5Z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    ),
+  },
+  {
     href: "/dashboard/profile",
     label: "Profile",
     icon: (

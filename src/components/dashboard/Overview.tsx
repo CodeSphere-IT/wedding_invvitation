@@ -99,6 +99,13 @@ export function Overview() {
         <h3 className={sectionTitle}>Quick actions</h3>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Link
+            href="/dashboard/guests"
+            className="group rounded-xl border border-ink-200 p-4 transition hover:border-gold-500/60 hover:bg-ivory-50"
+          >
+            <p className="text-sm font-medium text-ink-900">Guest list & RSVP</p>
+            <p className="mt-1 text-xs text-ink-400">Save people in bulk — name, phone, RSVP, note.</p>
+          </Link>
+          <Link
             href="/dashboard/profile"
             className="group rounded-xl border border-ink-200 p-4 transition hover:border-gold-500/60 hover:bg-ivory-50"
           >
