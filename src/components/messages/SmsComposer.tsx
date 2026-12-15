@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { authedJson } from "@/lib/api";
 import type { ProfileResponse } from "@/lib/firebase/types";
-import { analyzeSms, estimateCostLkr } from "@/lib/sms/segments";
+import { analyzeSms } from "@/lib/sms/segments";
 import { normalizePhone, prettyPhone } from "@/lib/sms/phone";
 import { card, eyebrow, field, label, notice, primaryButton, secondaryButton, sectionTitle } from "@/lib/ui";
 
@@ -61,6 +61,33 @@ function substitute(text: string, values: Record<Token, string>): string {
   );
 }
 
+type CustomerGroup = {
+  phone: string;
+  messages: SmsRecord[];
+  totalCostLkr: number;
+  totalSegments: number;
+};
+
+/** Newest first, one entry per recipient — the cost details live under each one. */
+function groupByCustomer(history: SmsRecord[]): CustomerGroup[] {
+  const groups = new Map<string, CustomerGroup>();
+
+  for (const item of history) {
+    const group = groups.get(item.to) ?? {
+      phone: item.to,
+      messages: [],
+      totalCostLkr: 0,
+      totalSegments: 0,
+    };
+    group.messages.push(item);
+    group.totalCostLkr = Math.round((group.totalCostLkr + item.costLkr) * 100) / 100;
+    group.totalSegments += item.segments;
+    groups.set(item.to, group);
+  }
+
+  return [...groups.values()];
+}
+
 export function SmsComposer() {
   const { user, getIdToken } = useAuth();
 
@@ -79,7 +106,6 @@ export function SmsComposer() {
   const [sent, setSent] = useState<SmsRecord | null>(null);
   const [history, setHistory] = useState<SmsRecord[]>([]);
   const [provider, setProvider] = useState<string>("mock");
-  const [rate, setRate] = useState(0.75);
 
   useEffect(() => {
     let cancelled = false;
@@ -94,7 +120,6 @@ export function SmsComposer() {
         if (cancelled) return;
         if (profile.profile.phone) setTo(profile.profile.phone);
         setProvider(list.provider);
-        setRate(list.ratePerSegment);
         setHistory(list.messages);
       } catch (loadError) {
         setLoadWarning(
@@ -110,18 +135,14 @@ export function SmsComposer() {
     };
   }, [getIdToken]);
 
+  const customers = groupByCustomer(history);
   const rendered = substitute(message, values);
   const unfilledTokens = [...rendered.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]);
   const analysis = analyzeSms(rendered);
-  const cost = estimateCostLkr(analysis.segments, rate);
   const recipient = normalizePhone(to);
 
   const previewName = values.name || user?.displayName?.split(" ")[0] || "Guest";
 
-  const analysisBadge =
-    analysis.segments === 0
-      ? "empty"
-      : `${analysis.segments} segment${analysis.segments === 1 ? "" : "s"}`;
 
   async function handleSend() {
     setBusy(true);
@@ -138,7 +159,6 @@ export function SmsComposer() {
       const list = await authedJson<ListResponse>("/api/sms", token, undefined, "GET");
       setHistory(list.messages);
       setProvider(list.provider);
-      setRate(list.ratePerSegment);
     } catch (sendError) {
       setError(sendError instanceof Error ? sendError.message : "Could not send the message.");
     } finally {
@@ -277,34 +297,9 @@ export function SmsComposer() {
               </div>
             </div>
 
-            <dl className="space-y-1 rounded-xl border border-ink-200/80 bg-white p-3 text-xs text-ink-500">
-              <div className="flex justify-between">
-                <dt>Characters</dt>
-                <dd className="font-medium text-ink-900">{analysis.characters}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt>Encoding</dt>
-                <dd className="font-medium text-ink-900">{analysis.encoding}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt>Billable</dt>
-                <dd className="font-medium text-ink-900">{analysisBadge}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt>Estimate</dt>
-                <dd className="font-medium text-ink-900">
-                  Rs {cost.toFixed(2)}
-                  <span className="ml-1 font-normal text-ink-300">
-                    @ Rs {rate.toFixed(2)}/segment
-                  </span>
-                </dd>
-              </div>
-            </dl>
-
             {analysis.hasUnicode ? (
               <p className="rounded-lg bg-champagne-100 p-2.5 text-xs text-gold-800">
-                Emoji or non-Latin characters force UCS-2: 70 characters per segment instead of
-                160, so this message costs more.
+                Emoji or non-Latin characters make this a 2-part message (UCS-2).
               </p>
             ) : null}
           </div>
@@ -313,40 +308,71 @@ export function SmsComposer() {
 
       <section className={card}>
         <div className="flex items-center justify-between">
-          <h3 className={sectionTitle}>Recent messages</h3>
-          <span className="text-xs text-ink-300">{history.length} shown</span>
+          <h3 className={sectionTitle}>Customers</h3>
+          <span className="text-xs text-ink-300">
+            {customers.length} customer{customers.length === 1 ? "" : "s"} · {history.length}{" "}
+            message{history.length === 1 ? "" : "s"}
+          </span>
         </div>
 
-        {history.length === 0 ? (
+        {customers.length === 0 ? (
           <p className="mt-3 text-sm text-ink-400">Nothing sent yet.</p>
         ) : (
           <ul className="mt-4 space-y-3">
-            {history.map((item) => (
-              <li key={item.id} className="rounded-xl border border-ink-200/80 p-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-ink-400">
-                  <span className="font-medium text-ink-900">{prettyPhone(item.to)}</span>
-                  <span>·</span>
-                  <span>{item.segments} segment(s)</span>
-                  <span>·</span>
-                  <span>Rs {item.costLkr.toFixed(2)}</span>
-                  <span>·</span>
-                  <span>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</span>
-                  <span
-                    className={`ml-auto rounded-full px-2 py-0.5 text-[0.65rem] font-medium ${
-                      item.simulated
-                        ? "bg-champagne-100 text-gold-800"
-                        : item.delivered
-                          ? "bg-sage-50 text-sage-700"
-                          : "bg-petal-100 text-petal-700"
-                    }`}
-                  >
-                    {item.simulated ? "mock" : item.delivered ? item.provider : "failed"}
-                  </span>
-                </div>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm text-ink-700">
-                  {item.message}
-                </p>
-                {item.error ? <p className="mt-2 text-xs text-petal-700">{item.error}</p> : null}
+            {customers.map((customer) => (
+              <li key={customer.phone} className="rounded-xl border border-ink-200/80">
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 p-3 text-sm">
+                    <span className="font-medium text-ink-900">
+                      {prettyPhone(customer.phone)}
+                    </span>
+                    <span className="text-xs text-ink-400">
+                      {customer.messages.length} message
+                      {customer.messages.length === 1 ? "" : "s"} · Rs{" "}
+                      {customer.totalCostLkr.toFixed(2)} · {customer.totalSegments} segment
+                      {customer.totalSegments === 1 ? "" : "s"}
+                    </span>
+                    <span className="ml-auto text-xs text-ink-300 group-open:hidden">expand</span>
+                    <span className="ml-auto hidden text-xs text-ink-300 group-open:inline">
+                      collapse
+                    </span>
+                  </summary>
+
+                  <ul className="space-y-3 border-t border-ink-200/70 p-3">
+                    {customer.messages.map((item) => (
+                      <li key={item.id} className="rounded-lg bg-ivory-50 p-3">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-ink-400">
+                          <span>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</span>
+                          <span>·</span>
+                          <span>{item.characters} chars</span>
+                          <span>·</span>
+                          <span>{item.encoding}</span>
+                          <span>·</span>
+                          <span>{item.segments} segment(s)</span>
+                          <span>·</span>
+                          <span>Rs {item.costLkr.toFixed(2)}</span>
+                          <span
+                            className={`ml-auto rounded-full px-2 py-0.5 text-[0.65rem] font-medium ${
+                              item.simulated
+                                ? "bg-champagne-100 text-gold-800"
+                                : item.delivered
+                                  ? "bg-sage-50 text-sage-700"
+                                  : "bg-petal-100 text-petal-700"
+                            }`}
+                          >
+                            {item.simulated ? "mock" : item.delivered ? item.provider : "failed"}
+                          </span>
+                        </div>
+                        <p className="mt-2 whitespace-pre-wrap break-words text-sm text-ink-700">
+                          {item.message}
+                        </p>
+                        {item.error ? (
+                          <p className="mt-2 text-xs text-petal-700">{item.error}</p>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               </li>
             ))}
           </ul>
