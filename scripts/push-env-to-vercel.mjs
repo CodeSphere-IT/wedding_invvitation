@@ -58,7 +58,17 @@ if (entries.length === 0) {
 }
 
 // ── Preflight ─────────────────────────────────────────────────────────────
-if (!existsSync(".vercel/project.json")) {
+// `.vercel/` is git-ignored, so the link survives only as long as the folder
+// does (a `git clean -xdf`, a fresh clone, or CI has no link at all). The CLI
+// also accepts VERCEL_ORG_ID + VERCEL_PROJECT_ID, which is how CI links itself.
+const hasLinkFile = existsSync(".vercel/project.json");
+const hasEnvIds = Boolean(process.env.VERCEL_ORG_ID && process.env.VERCEL_PROJECT_ID);
+
+if (!hasLinkFile && hasEnvIds) {
+  console.log("\n  · no .vercel/project.json — using VERCEL_ORG_ID / VERCEL_PROJECT_ID from the environment\n");
+}
+
+if (!hasLinkFile && !hasEnvIds) {
   console.error(
     [
       "",
@@ -66,7 +76,13 @@ if (!existsSync(".vercel/project.json")) {
       "",
       "  Run these two commands first:",
       "    npx vercel login",
-      "    npx vercel link        # choose your project, or create one",
+      "    npx vercel link --yes   # links to the project matching this git repo",
+      "",
+      "  Or set the IDs instead (same as CI):",
+      '    $env:VERCEL_ORG_ID="team_…"; $env:VERCEL_PROJECT_ID="prj_…"   # PowerShell',
+      "    export VERCEL_ORG_ID=team_… VERCEL_PROJECT_ID=prj_…          # bash",
+      "",
+      "  Note: .vercel/ is git-ignored, so re-linking after a fresh clone is normal.",
       "",
     ].join("\n"),
   );
