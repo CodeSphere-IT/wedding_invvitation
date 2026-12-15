@@ -28,7 +28,23 @@ const preferRest = (process.env.FIRESTORE_PREFER_REST ?? "").trim().toLowerCase(
 export const usingFirestoreEmulator = Boolean((process.env.FIRESTORE_EMULATOR_HOST ?? "").trim());
 
 let cachedApp: App | null = null;
-let settingsApplied = false;
+
+/**
+ * Settings may only be applied once per Firestore instance, and only before any
+ * other call. In dev, HMR re-evaluates this module while the instance itself
+ * survives inside the SDK — a plain module-level boolean is reset by that, the
+ * second `settings()` throws "Firestore has already been initialized", and every
+ * API route starts returning 500. Keeping the bookkeeping on `globalThis` (and
+ * tolerating the error) makes it survive HMR and repeated initialisation.
+ */
+type FirestoreCache = { configured: WeakSet<Firestore> };
+
+const firestoreGlobal = globalThis as typeof globalThis & {
+  __voworaFirestoreCache?: FirestoreCache;
+};
+
+const firestoreCache: FirestoreCache =
+  (firestoreGlobal.__voworaFirestoreCache ??= { configured: new WeakSet<Firestore>() });
 
 export function getAdminApp(): App | null {
   if (cachedApp) return cachedApp;
@@ -57,13 +73,19 @@ export function getAdminDb(): Firestore | null {
 
   const db = getFirestore(app);
 
-  // Settings can only be applied once per Firestore instance.
-  if (!settingsApplied) {
-    db.settings({
-      ignoreUndefinedProperties: true,
-      ...(preferRest ? { preferRest: true } : {}),
-    });
-    settingsApplied = true;
+  if (!firestoreCache.configured.has(db)) {
+    try {
+      db.settings({
+        ignoreUndefinedProperties: true,
+        ...(preferRest ? { preferRest: true } : {}),
+      });
+    } catch (error) {
+      // Someone already configured this instance (HMR, or a second import of
+      // the SDK). The settings are in place, so this is not fatal.
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/already been initialized/i.test(message)) throw error;
+    }
+    firestoreCache.configured.add(db);
   }
 
   return db;
